@@ -79,7 +79,7 @@ import { Booking } from '../../core/models/booking.model';
               : 'bg-surface dark:bg-dark-surface-high text-muted-text dark:text-dark-muted hover:text-ink dark:hover:text-dark-text'"
             (click)="activeFilter.set('upcoming')"
           >
-            Proximas
+            Próximas
           </button>
           <button
             type="button"
@@ -128,7 +128,7 @@ import { Booking } from '../../core/models/booking.model';
                         [variant]="session.status === 'completed' ? 'lime' : session.status === 'upcoming' ? 'violet' : 'dark'"
                         size="sm"
                       >
-                        {{ session.status === 'completed' ? 'Completada' : session.status === 'upcoming' ? 'Proxima' : 'Cancelada' }}
+                        {{ session.status === 'completed' ? 'Completada' : session.status === 'upcoming' ? 'Próxima' : 'Cancelada' }}
                       </nx-badge>
                     </div>
                     <p class="text-sm text-muted-text dark:text-dark-muted truncate">{{ session.objective }}</p>

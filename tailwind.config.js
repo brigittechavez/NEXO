@@ -15,6 +15,9 @@ module.exports = {
         ink: '#121214',
         'muted-text': '#66666D',
         'acid-lime': '#D9FF43',
+        // Acid lime is a display colour: as ink on white it lands at 1.15:1.
+        // This is the same hue taken down to a readable value.
+        'lime-ink': '#5C7A00',
         'dark-bg': '#0C0B12',
         'dark-surface': '#16141F',
         'dark-surface-high': '#201D2D',

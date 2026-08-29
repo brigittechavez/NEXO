@@ -53,6 +53,14 @@ export const routes: Routes = [
           }
         }
       },
+    ]
+  },
+  {
+    // Authentication runs in its own shell: no public navbar or footer, so the
+    // split card is the whole screen. The routes keep their metadata.
+    path: '',
+    loadComponent: () => import('./layouts/auth-layout/auth-layout.component').then(m => m.AuthLayoutComponent),
+    children: [
       {
         path: 'login',
         loadComponent: () => import('./features/auth/auth.component').then(m => m.AuthComponent),
@@ -77,7 +85,14 @@ export const routes: Routes = [
       },
       {
         path: 'recuperar-contrasena',
-        loadComponent: () => import('./features/auth/forgot-password.component').then(m => m.ForgotPasswordComponent)
+        loadComponent: () => import('./features/auth/forgot-password.component').then(m => m.ForgotPasswordComponent),
+        data: {
+          seo: {
+            title: 'Recuperar contraseña | NEXO',
+            description: 'Restablece el acceso a tu cuenta de NEXO y vuelve a tus mentorías.',
+            path: '/recuperar-contrasena',
+          }
+        }
       }
     ]
   },

@@ -15,6 +15,11 @@ export interface BookingStep {
             <div
               class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-all duration-300"
               [class]="getStepClass(i)"
+              [attr.aria-current]="i === currentStep() ? 'step' : null"
+              [attr.aria-label]="
+                step.label +
+                (i < currentStep() ? ': completado' : i === currentStep() ? ': paso actual' : ': pendiente')
+              "
             >
               @if (i < currentStep()) {
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">

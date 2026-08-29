@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, computed } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MentorDetail } from '../../core/data/mentors.data';
@@ -8,12 +8,17 @@ import { BookingStepIndicatorComponent, BookingStep } from '../../shared/ui/book
 import { AvailabilityCalendarComponent } from '../../shared/ui/availability-calendar.component';
 import { CheckoutSummaryComponent } from '../../shared/ui/checkout-summary.component';
 import { SuccessStateComponent } from '../../shared/ui/success-state.component';
+import { BookingDraftService } from '../../core/services/booking-draft.service';
+import { IconComponent } from '../../shared/ui/icon.component';
+import { SelectedSlot } from '../../shared/ui/availability-calendar.component';
+import { formatSlotDate } from '../../core/utils/availability.util';
 import { ErrorStateComponent } from '../../shared/ui/error-state.component';
 
 @Component({
   selector: 'app-booking',
   standalone: true,
   imports: [
+    IconComponent,
     RouterLink,
     FormsModule,
     BookingStepIndicatorComponent,
@@ -65,15 +70,25 @@ import { ErrorStateComponent } from '../../shared/ui/error-state.component';
                 <h2 class="font-heading font-bold text-xl text-ink dark:text-dark-text mb-4">Elige el tipo de mentoría</h2>
                 @for (ms of mentor()!.mentorshipDetails; track ms.id) {
                   <button
-                    class="w-full text-left p-5 rounded-card-lg border-2 transition-all duration-200"
-                    [class]="selectedMentorship()?.id === ms.id
-                      ? 'border-nexo-violet bg-nexo-violet/5'
-                      : 'border-surface/50 dark:border-dark-surface-high/50 bg-white dark:bg-dark-surface hover:border-nexo-violet/30'"
+                    type="button"
+                    class="option-card"
+                    [class.is-selected]="selectedMentorship()?.id === ms.id"
+                    [attr.aria-pressed]="selectedMentorship()?.id === ms.id"
                     (click)="selectMentorship(ms)"
                   >
                     <div class="flex items-start justify-between gap-4">
                       <div class="flex-1">
-                        <h3 class="font-semibold text-ink dark:text-dark-text mb-1">{{ ms.title }}</h3>
+                        <h3 class="mb-1 flex items-center gap-2 font-semibold text-ink dark:text-dark-text">
+                          @if (selectedMentorship()?.id === ms.id) {
+                            <!-- A second cue beyond the violet edge. -->
+                            <nx-icon
+                              name="checkCircle"
+                              [size]="16"
+                              [strokeWidth]="2.25"
+                              class="text-nexo-violet dark:text-[#a094ff]"
+                            />
+                          }
+                          {{ ms.title }}</h3>
                         <p class="text-sm text-muted-text dark:text-dark-muted mb-3">{{ ms.description }}</p>
                         <div class="flex flex-wrap gap-2">
                           @for (item of ms.includes; track item) {
@@ -98,35 +113,100 @@ import { ErrorStateComponent } from '../../shared/ui/error-state.component';
                   <div class="text-center py-12 bg-surface/30 dark:bg-dark-surface-high/30 rounded-card-lg">
                     <p class="text-muted-text dark:text-dark-muted">Este mentor no tiene mentorías disponibles por el momento.</p>
                   </div>
-                }
-              </div>
-            }
-
-            @if (currentStep() === 1) {
-              <div>
-                <nx-availability-calendar
-                  [availability]="mentor()!.availability"
-                  (slotSelected)="onSlotSelected($event)"
-                />
-                @if (selectedDate()) {
-                  <div class="mt-6 flex justify-end">
+                } @else {
+                  <!-- Choosing a card marks it; advancing is a separate, explicit
+                       act, so a mis-tap on a pack never skips the step. -->
+                  <div class="step-footer">
+                    <p class="step-footer__hint">
+                      @if (selectedMentorship(); as ms) {
+                        {{ ms.title }} ·
+                        <strong class="text-ink dark:text-dark-text">
+                          {{ ms.isFree ? 'Gratis' : 'S/ ' + ms.price }}
+                        </strong>
+                      } @else {
+                        Elige una mentoría para continuar
+                      }
+                    </p>
                     <button
-                      class="px-6 py-3 bg-nexo-violet text-white font-semibold rounded-pill hover:bg-electric-indigo transition-colors duration-200"
+                      type="button"
+                      class="btn-primary btn-md"
+                      [disabled]="!selectedMentorship()"
                       (click)="nextStep()"
                     >
-                      Continuar
+                      Elegir fecha
+                      <nx-icon name="arrowRight" [size]="16" [strokeWidth]="2" />
                     </button>
                   </div>
                 }
               </div>
             }
 
+            @if (currentStep() === 1) {
+              <div>
+                @if (selectedSlot()) {
+                  <!-- Arriving with a slot already picked on the profile, the
+                       picker looked like it was asking all over again. -->
+                  <div
+                    class="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-input border border-nexo-violet/25 bg-nexo-violet/8 px-4 py-3 dark:bg-nexo-violet/15"
+                  >
+                    <nx-icon
+                      name="checkCircle"
+                      [size]="17"
+                      class="text-nexo-violet dark:text-[#a094ff]"
+                    />
+                    <span class="text-sm font-semibold text-ink dark:text-dark-text">
+                      {{ selectedDateLabel() }} · {{ selectedTime() }}
+                    </span>
+                    <span class="text-sm text-muted-text dark:text-dark-muted">
+                      Ya elegiste este horario. Toca otro si quieres cambiarlo.
+                    </span>
+                  </div>
+                }
+
+                <nx-availability-calendar
+                  [availability]="mentor()!.availability"
+                  [selected]="selectedSlot()?.date ?? null"
+                  (slotSelected)="onSlotSelected($event)"
+                />
+                <div class="step-footer">
+                  <button type="button" class="btn-ghost btn-md" (click)="prevStep()">
+                    Atrás
+                  </button>
+                  <p class="step-footer__hint text-right">
+                    @if (selectedDate()) {
+                      <strong class="text-ink dark:text-dark-text">
+                        {{ selectedDateLabel() }} · {{ selectedTime() }}
+                      </strong>
+                    } @else {
+                      Elige un horario para continuar
+                    }
+                  </p>
+                  <button
+                    type="button"
+                    class="btn-primary btn-md"
+                    [disabled]="!selectedDate()"
+                    (click)="nextStep()"
+                  >
+                    Continuar
+                    <nx-icon name="arrowRight" [size]="16" [strokeWidth]="2" />
+                  </button>
+                </div>
+              </div>
+            }
+
             @if (currentStep() === 2) {
-              <div class="max-w-lg">
-                <h2 class="font-heading font-bold text-xl text-ink dark:text-dark-text mb-2">Cuéntanos sobre tu sesión</h2>
-                <p class="text-sm text-muted-text dark:text-dark-muted mb-6">
-                  Esta información ayuda a {{ mentor()!.name }} a prepararse para tu mentoría.
-                </p>
+              <!-- Three fields alone in a narrow column left the step looking
+                   unfinished; the running summary fills the space with the
+                   thing the answers are actually about. -->
+              <div>
+                <div class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+                <div>
+                  <h2 class="font-heading mb-2 text-xl font-bold text-ink dark:text-dark-text">
+                    Cuéntanos sobre tu sesión
+                  </h2>
+                  <p class="mb-6 text-sm text-muted-text dark:text-dark-muted">
+                    Esta información ayuda a {{ mentor()!.name }} a prepararse para tu mentoría.
+                  </p>
 
                 <div class="space-y-5">
                   <div>
@@ -168,33 +248,92 @@ import { ErrorStateComponent } from '../../shared/ui/error-state.component';
                     ></textarea>
                   </div>
                 </div>
+                </div>
 
-                <div class="mt-8 flex justify-between">
-                  <button
-                    class="px-6 py-3 text-muted-text dark:text-dark-muted font-semibold rounded-pill hover:bg-surface dark:hover:bg-dark-surface-high transition-colors duration-200"
-                    (click)="prevStep()"
-                  >
+                <!-- What has been chosen so far, kept in view while the form is
+                     filled in. -->
+                <aside class="panel h-fit p-5 lg:sticky lg:top-24">
+                  <h3 class="mb-4 text-sm font-semibold text-ink dark:text-dark-text">
+                    Tu reserva
+                  </h3>
+                  <dl class="space-y-3 text-sm">
+                    <div class="flex items-baseline justify-between gap-3">
+                      <dt class="text-muted-text dark:text-dark-muted">Mentor</dt>
+                      <dd class="text-right font-medium text-ink dark:text-dark-text">
+                        {{ mentor()!.name }}
+                      </dd>
+                    </div>
+                    @if (selectedMentorship(); as ms) {
+                      <div class="flex items-baseline justify-between gap-3">
+                        <dt class="text-muted-text dark:text-dark-muted">Mentoría</dt>
+                        <dd class="text-right font-medium text-ink dark:text-dark-text">
+                          {{ ms.title }}
+                        </dd>
+                      </div>
+                      <div class="flex items-baseline justify-between gap-3">
+                        <dt class="text-muted-text dark:text-dark-muted">Duración</dt>
+                        <dd class="text-right font-medium text-ink dark:text-dark-text">
+                          {{ ms.duration }}
+                        </dd>
+                      </div>
+                    }
+                    <div class="flex items-baseline justify-between gap-3">
+                      <dt class="text-muted-text dark:text-dark-muted">Fecha</dt>
+                      <dd class="text-right font-medium text-ink dark:text-dark-text">
+                        {{ selectedDateLabel() }}
+                      </dd>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-3">
+                      <dt class="text-muted-text dark:text-dark-muted">Hora</dt>
+                      <dd class="text-right font-medium text-ink dark:text-dark-text">
+                        {{ selectedTime() }}
+                      </dd>
+                    </div>
+                  </dl>
+                  @if (selectedMentorship(); as ms) {
+                    <div
+                      class="mt-4 flex items-baseline justify-between gap-3 border-t border-black/8 pt-4 dark:border-white/10"
+                    >
+                      <span class="text-sm text-muted-text dark:text-dark-muted">Total</span>
+                      <strong class="text-lg font-bold text-ink dark:text-dark-text">
+                        {{ ms.isFree ? 'Gratis' : 'S/ ' + ms.price }}
+                      </strong>
+                    </div>
+                  }
+                </aside>
+                </div>
+
+                <div class="step-footer">
+                  <button type="button" class="btn-ghost btn-md" (click)="prevStep()">
                     Atrás
                   </button>
+                  <p class="step-footer__hint text-right">
+                    @if (!objective()) {
+                      Cuéntanos tu objetivo para continuar
+                    }
+                  </p>
                   <button
-                    class="px-6 py-3 bg-nexo-violet text-white font-semibold rounded-pill hover:bg-electric-indigo transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    type="button"
+                    class="btn-primary btn-md"
                     [disabled]="!objective()"
                     (click)="nextStep()"
                   >
                     Continuar
+                    <nx-icon name="arrowRight" [size]="16" [strokeWidth]="2" />
                   </button>
                 </div>
               </div>
             }
 
             @if (currentStep() === 3) {
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <div>
+                <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
                 <div>
                   <h2 class="font-heading font-bold text-xl text-ink dark:text-dark-text mb-4">Revisa tu reserva</h2>
                   <nx-checkout-summary
                     [mentor]="mentor()!"
                     [mentorship]="selectedMentorship()!"
-                    [date]="selectedDate()!"
+                    [date]="selectedDateLabel()"
                     [time]="selectedTime()!"
                     [objective]="objective()"
                     [processing]="processingPayment()"
@@ -218,15 +357,21 @@ import { ErrorStateComponent } from '../../shared/ui/error-state.component';
                     </ul>
                   </div>
 
-                  <div class="mt-6 flex justify-between">
-                    <button
-                      class="px-6 py-3 text-muted-text dark:text-dark-muted font-semibold rounded-pill hover:bg-surface dark:hover:bg-dark-surface-high transition-colors duration-200"
-                      [disabled]="processingPayment()"
-                      (click)="prevStep()"
-                    >
-                      Atrás
-                    </button>
-                  </div>
+                </div>
+                </div>
+
+                <div class="step-footer step-footer--static">
+                  <button
+                    type="button"
+                    class="btn-ghost btn-md"
+                    [disabled]="processingPayment()"
+                    (click)="prevStep()"
+                  >
+                    Atrás
+                  </button>
+                  <p class="step-footer__hint">
+                    Confirma desde el resumen cuando todo esté correcto.
+                  </p>
                 </div>
               </div>
             }
@@ -235,7 +380,7 @@ import { ErrorStateComponent } from '../../shared/ui/error-state.component';
               <div class="min-h-[40vh] flex items-center justify-center">
                 <nx-success-state
                   title="¡Reserva confirmada!"
-                  [message]="'Tu sesión con ' + mentor()!.name + ' está agendada para el ' + selectedDate() + ' a las ' + selectedTime() + '. Recibirás un correo con el link de la videoconferencia y los detalles de la mentoría.'"
+                  [message]="'Tu sesión con ' + mentor()!.name + ' está agendada para el ' + selectedDateLabel() + ' a las ' + selectedTime() + '. Recibirás un correo con el link de la videoconferencia y los detalles de la mentoría.'"
                   actionLabel="Ver mis mentorías"
                   actionRoute="/mentorias"
                 />
@@ -271,8 +416,14 @@ export class BookingComponent implements OnInit {
   readonly currentStep = signal(0);
 
   readonly selectedMentorship = signal<Mentorship | null>(null);
+  /** The label the wizard shows; kept as text because the summary renders it. */
   readonly selectedDate = signal<string | null>(null);
   readonly selectedTime = signal<string | null>(null);
+
+  /** The real moment behind that label, and what the picker restores from. */
+  readonly selectedSlot = signal<{ day: string; time: string; date: Date } | null>(null);
+
+
 
   readonly objective = signal('');
   readonly context = signal('');
@@ -291,7 +442,8 @@ export class BookingComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     public router: Router,
-    private mentorService: MentorService
+    private mentorService: MentorService,
+    private bookingDraft: BookingDraftService
   ) {}
 
   ngOnInit(): void {
@@ -310,19 +462,105 @@ export class BookingComponent implements OnInit {
     if (found.mentorshipDetails.length === 1) {
       this.selectedMentorship.set(found.mentorshipDetails[0]);
     }
+
+    // Whatever was chosen on the profile comes through the draft, so the wizard
+    // opens on the first step that is still unanswered instead of asking again.
+    const draft = this.bookingDraft.draftFor(found.id);
+    if (draft) {
+      if (draft.mentorshipId) {
+        const ms = found.mentorshipDetails.find(x => x.id === draft.mentorshipId);
+        if (ms) this.selectedMentorship.set(ms);
+      }
+      if (draft.date && draft.time) {
+        this.selectedSlot.set({
+          day: formatSlotDate(draft.date),
+          time: draft.time,
+          date: draft.date,
+        });
+        this.selectedDate.set(draft.date.toISOString());
+        this.selectedTime.set(draft.time);
+      }
+    }
+
+    this.currentStep.set(this.firstUnansweredStep());
+  }
+
+  /**
+   * 0 pick a mentorship, 1 pick a slot, 2 describe the objective. The wizard
+   * never skips past something the visitor has not actually answered.
+   */
+  private firstUnansweredStep(): number {
+    if (!this.selectedMentorship()) return 0;
+    if (!this.selectedDate() || !this.selectedTime()) return 1;
+    return 2;
   }
 
   selectMentorship(ms: Mentorship): void {
     this.selectedMentorship.set(ms);
+    const mentor = this.mentor();
+    if (!mentor) return;
+    this.bookingDraft.selectMentorship({
+      mentorId: mentor.id,
+      mentorshipId: ms.id,
+      price: ms.price,
+      duration: ms.duration,
+    });
   }
 
-  onSlotSelected(slot: { day: string; time: string }): void {
-    this.selectedDate.set(slot.day);
+  /** The picker now hands over a real date, not just a weekday name. */
+  onSlotSelected(slot: SelectedSlot): void {
+    this.selectedSlot.set(slot);
+    this.selectedDate.set(slot.date.toISOString());
     this.selectedTime.set(slot.time);
+
+    const mentor = this.mentor();
+    if (!mentor) return;
+    const ms = this.selectedMentorship();
+    this.bookingDraft.selectSlot({
+      mentorId: mentor.id,
+      date: slot.date,
+      time: slot.time,
+      mentorshipId: ms?.id ?? null,
+      price: ms?.price ?? mentor.price,
+      duration: ms?.duration ?? null,
+    });
   }
 
+  /** "martes, 1 de septiembre" — what every screen after the picker shows. */
+  readonly selectedDateLabel = computed(() => {
+    const slot = this.selectedSlot();
+    return slot ? formatSlotDate(slot.date) : '';
+  });
+
+  /**
+   * What each step needs before it can be left. The step buttons are disabled
+   * accordingly, and this is the second line of defence so no path — a stale
+   * click, a restored draft — can land on a step whose inputs are missing.
+   */
+  canLeaveStep(step: number): boolean {
+    switch (step) {
+      case 0:
+        return !!this.selectedMentorship();
+      case 1:
+        return !!this.selectedDate() && !!this.selectedTime();
+      case 2:
+        return !!this.objective();
+      default:
+        // Payment is left by paying, and the confirmation is the end of the
+        // road. Refusing here is also what stops a double click on Continuar
+        // from skipping the payment step entirely.
+        return false;
+    }
+  }
+
+  /**
+   * A second click of Continuar lands on the next step, where its own
+   * requirement is not met yet, so it is refused — which is why this needs no
+   * timer to stop a double click from skipping ahead.
+   */
   nextStep(): void {
     const curr = this.currentStep();
+    if (!this.canLeaveStep(curr)) return;
     if (curr < this.steps.length - 1) {
       this.currentStep.set(curr + 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -331,7 +569,8 @@ export class BookingComponent implements OnInit {
 
   prevStep(): void {
     const curr = this.currentStep();
-    if (curr > 0) {
+    // The confirmation is final; there is nothing to go back to from there.
+    if (curr > 0 && curr < 4) {
       this.currentStep.set(curr - 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -344,6 +583,9 @@ export class BookingComponent implements OnInit {
     setTimeout(() => {
       this.processingPayment.set(false);
       this.currentStep.set(4);
+      // Cleared on success so a later visit to a profile starts fresh rather
+      // than re-proposing a slot that has already been booked.
+      this.bookingDraft.clear();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }, 2200);
   }

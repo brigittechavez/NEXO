@@ -20,11 +20,14 @@ export class BadgeComponent {
     };
 
     const variantMap: Record<string, string> = {
-      violet: 'bg-nexo-violet/10 text-nexo-violet',
-      cyan: 'bg-electric-cyan/10 text-electric-cyan',
-      lime: 'bg-acid-lime/15 text-ink',
-      lavender: 'bg-soft-lavender/40 text-nexo-violet',
-      dark: 'bg-dark-surface-high text-dark-text',
+      // The electric cyan and the acid lime are display colours: as label text
+      // on a pale chip they land near 1.5:1. Each keeps its own hue for the
+      // chip and switches to an ink-safe relative for the text itself.
+      violet: 'bg-nexo-violet/10 text-electric-indigo dark:bg-nexo-violet/20 dark:text-[#c3bbff]',
+      cyan: 'bg-electric-cyan/20 text-[#0E7A9E] dark:bg-electric-cyan/15 dark:text-electric-cyan',
+      lime: 'bg-acid-lime/30 text-[#4F6B00] dark:bg-acid-lime/20 dark:text-[#c7ea4b]',
+      lavender: 'bg-soft-lavender/50 text-electric-indigo dark:bg-nexo-violet/20 dark:text-[#c3bbff]',
+      dark: 'bg-ink text-white dark:bg-dark-surface-high dark:text-dark-text',
     };
 
     return `${base} ${sizeMap[this.size()]} ${variantMap[this.variant()]}`.trim();

@@ -57,7 +57,7 @@ import { PageHeaderComponent } from '../../shared/ui/page-header.component';
                     [class]="step.done ? 'border-acid-lime bg-acid-lime/10' : 'border-surface dark:border-dark-surface-high'"
                   >
                     @if (step.done) {
-                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="text-acid-lime">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="text-lime-ink dark:text-acid-lime">
                         <polyline points="20 6 9 17 4 12"/>
                       </svg>
                     }
@@ -222,7 +222,7 @@ export class WorkspaceComponent {
   ]);
 
   protected readonly timeline = signal([
-    { title: 'Sesion de preparacion de entrevista', description: '21 Ago 2025 - Proxima', type: 'session' as const },
+    { title: 'Sesión de preparación de entrevista', description: '21 Ago 2025 - Próxima', type: 'session' as const },
     { title: 'Sesion de marca personal', description: '14 Ago 2025 - Completada', type: 'session' as const },
     { title: 'Sesion de feedback e-commerce', description: '7 Ago 2025 - Completada', type: 'session' as const },
     { title: 'Curso de TypeScript completado', description: '15 Jul 2025', type: 'task' as const },

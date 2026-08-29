@@ -170,7 +170,7 @@ interface GoalTemplate {
             <nx-card [hover]="false">
               <nx-empty-state
                 size="inline"
-                [icon]="targetIcon"
+                icon="target"
                 title="Aún no tienes objetivos"
                 message="Crea tu primer objetivo o parte de una plantilla. Los hitos y las tareas se organizan alrededor de él."
                 actionLabel="Crear objetivo"

@@ -81,7 +81,7 @@ import {
                 @if (searchQuery()) {
                   Intenta con otro termino de busqueda
                 } @else {
-                  Aun no tienes alumnos activos
+                  Aún no tienes alumnos activos
                 }
               </p>
             </div>
@@ -184,7 +184,7 @@ import {
                       <p class="text-xs text-muted-text dark:text-dark-muted">{{ session.date | date:'dd MMM yyyy' }} · {{ session.time }}</p>
                     </div>
                     <nx-badge [variant]="session.status === 'completed' ? 'lime' : 'violet'" size="sm">
-                      {{ session.status === 'completed' ? 'Completada' : 'Proxima' }}
+                      {{ session.status === 'completed' ? 'Completada' : 'Próxima' }}
                     </nx-badge>
                   </div>
                 }

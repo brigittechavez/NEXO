@@ -424,7 +424,7 @@ export class SessionDetailComponent {
     const s = this.session();
     if (!s) return '';
     const map: Record<string, string> = {
-      upcoming: 'Proxima',
+      upcoming: 'Próxima',
       completed: 'Completada',
       cancelled: 'Cancelada',
     };

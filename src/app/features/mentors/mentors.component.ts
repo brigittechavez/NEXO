@@ -95,7 +95,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
                 ? 'bg-nexo-violet/10 text-nexo-violet'
                 : 'bg-surface dark:bg-dark-surface-high text-muted-text dark:text-dark-muted hover:bg-soft-lavender/30'"
             >
-              <svg class="text-acid-lime" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+              <svg class="text-lime-ink dark:text-acid-lime" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none">
                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
               </svg>
               {{ activeRating() > 0 ? activeRating() + '+' : 'Valoración' }}
@@ -198,7 +198,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
           </div>
         } @else if (filteredMentors().length === 0) {
           <nx-empty-state
-            [icon]="searchIcon"
+            icon="search"
             title="No encontramos mentores"
             message="Prueba ajustando tus filtros o buscando con otros términos. Hay mentores excelentes esperándote."
             actionLabel="Limpiar filtros"

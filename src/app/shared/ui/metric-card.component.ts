@@ -1,66 +1,83 @@
-import { Component, input, HostBinding } from '@angular/core';
+import { Component, input, computed } from '@angular/core';
+import { IconComponent } from './icon.component';
 
+/**
+ * The KPI card used across both dashboards.
+ *
+ * It previously rendered its icon through `[innerHTML]`, which Angular's
+ * sanitizer strips, leaving a solid coloured square with nothing inside it —
+ * and the lime variant drew a white icon on a pale lime chip, so it would have
+ * been invisible even had it survived. Icons now come from `nx-icon`, and each
+ * tone pairs a tinted chip with an ink-safe accent.
+ */
 @Component({
   selector: 'nx-metric-card',
   standalone: true,
+  imports: [IconComponent],
   template: `
-    <div class="bg-white dark:bg-dark-surface rounded-card-lg p-5 shadow-soft-sm">
-      <div class="flex items-start justify-between mb-4">
-        <div class="flex items-center justify-center w-10 h-10 rounded-xl" [class]="iconBgClass">
-          <span class="w-5 h-5 text-white" [innerHTML]="icon()"></span>
-        </div>
+    <div class="panel metric" [class]="toneClass()">
+      <div class="metric__top">
+        <span class="metric__chip">
+          <nx-icon [name]="icon()" [size]="18" />
+        </span>
+
         @if (trend() !== 'none') {
-          <div class="flex items-center gap-1" [class]="trendClass">
-            @if (trend() === 'up') {
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
-                <polyline points="17 6 23 6 23 12"/>
-              </svg>
-            } @else {
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/>
-                <polyline points="17 18 23 18 23 12"/>
-              </svg>
-            }
-            <span class="text-xs font-semibold">{{ trendValue() }}</span>
-          </div>
+          <span class="metric__trend" [class.metric__trend--down]="trend() === 'down'">
+            <nx-icon
+              [name]="trend() === 'up' ? 'trendingUp' : 'chart'"
+              [size]="13"
+              [strokeWidth]="2.25"
+            />
+            {{ trendValue() }}
+          </span>
         }
       </div>
-      <div>
-        <p class="text-3xl font-bold text-ink dark:text-dark-text tracking-tight">{{ value() }}</p>
-        <p class="text-sm text-muted-text dark:text-dark-muted mt-1">{{ label() }}</p>
-      </div>
+
+      <p class="metric__value">{{ value() }}</p>
+      <p class="metric__label">{{ label() }}</p>
+
+      <!-- Drawn only when the metric really is a ratio, so it stays a signal
+           rather than an ornament every card carries. -->
+      @if (ratio() !== null) {
+        <div class="metric__meter">
+          <span
+            role="img"
+            [attr.aria-label]="label() + ': ' + ratio() + '%'"
+            [title]="ratio() + '%'"
+          >
+            <i [style.width.%]="ratio()"></i>
+          </span>
+        </div>
+      }
     </div>
   `,
-  styles: [`
-    :host { display: block; }
-  `],
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+    `,
+  ],
 })
 export class MetricCardComponent {
   label = input<string>('');
   value = input<string | number>('');
-  icon = input<string>('');
+
+  /** Registry name from `nx-icon` — no longer a blob of SVG markup. */
+  icon = input<string>('chart');
+
   trend = input<'up' | 'down' | 'none'>('none');
   trendValue = input<string>('');
-  color = input<'violet' | 'cyan' | 'lime' | 'dark'>('violet');
+  color = input<'violet' | 'cyan' | 'lime' | 'ink'>('violet');
 
-  @HostBinding('class')
-  get hostClasses(): string {
-    return 'block';
-  }
+  /** 0-100. Leave unset for a metric that is a plain count. */
+  progress = input<number | null>(null);
 
-  get iconBgClass(): string {
-    const map: Record<string, string> = {
-      violet: 'bg-nexo-violet',
-      cyan: 'bg-electric-cyan',
-      lime: 'bg-acid-lime/20',
-      dark: 'bg-dark-surface-high',
-    };
-    return map[this.color()];
-  }
+  protected readonly toneClass = computed(() => `metric--${this.color()}`);
 
-  get trendClass(): string {
-    if (this.trend() === 'up') return 'text-green-600';
-    return 'text-red-500';
-  }
+  protected readonly ratio = computed(() => {
+    const value = this.progress();
+    if (value === null || Number.isNaN(value)) return null;
+    return Math.max(0, Math.min(100, Math.round(value)));
+  });
 }

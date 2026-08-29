@@ -23,7 +23,7 @@ import { DatePipe } from '@angular/common';
           @for (star of stars(); track $index) {
             <svg
               class="w-4 h-4"
-              [class]="star ? 'text-acid-lime' : 'text-surface dark:text-dark-surface-high'"
+              [class]="star ? 'text-lime-ink dark:text-acid-lime' : 'text-surface dark:text-dark-surface-high'"
               viewBox="0 0 24 24"
               [attr.fill]="star ? 'currentColor' : 'none'"
               stroke="currentColor"

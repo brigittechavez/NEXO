@@ -90,7 +90,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
         <nx-card [hover]="false">
           <nx-empty-state
             size="inline"
-            [icon]="taskIcon"
+            icon="edit"
             [title]="activeFilter() === 'all' ? 'Todavía no hay tareas' : 'Nada con este filtro'"
             [message]="activeFilter() === 'all'
               ? 'Las tareas aparecen aquí cuando tú o tu mentor las creáis a partir de un objetivo.'

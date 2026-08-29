@@ -179,7 +179,7 @@ interface FollowUp {
               <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted-text/40 mx-auto mb-3">
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
               </svg>
-              <p class="text-muted-text dark:text-dark-muted font-medium">Aun no hay seguimientos completados</p>
+              <p class="text-muted-text dark:text-dark-muted font-medium">Aún no hay seguimientos completados</p>
             </div>
           </nx-card>
         } @else {
@@ -215,14 +215,14 @@ export class FollowUpsComponent {
 
   protected readonly followUpTypes = [
     { value: 'check-in', label: 'Check-in', description: 'Estado general del alumno' },
-    { value: 'task-review', label: 'Revision de tarea', description: 'Revisar entregables pendientes' },
-    { value: 'recommendation', label: 'Recomendacion', description: 'Sugerir recursos o proximos pasos' },
+    { value: 'task-review', label: 'Revisión de tarea', description: 'Revisar entregables pendientes' },
+    { value: 'recommendation', label: 'Recomendación', description: 'Sugerir recursos o próximos pasos' },
   ];
 
   protected readonly pendingFollowUps = signal<FollowUp[]>([
-    { id: 'fu-1', menteeId: 'mentee-1', menteeName: 'María García', type: 'Revision de tarea', message: 'Revisar avance del proyecto e-commerce en Angular', dueDate: new Date('2025-08-23'), completed: false },
+    { id: 'fu-1', menteeId: 'mentee-1', menteeName: 'María García', type: 'Revisión de tarea', message: 'Revisar avance del proyecto e-commerce en Angular', dueDate: new Date('2025-08-23'), completed: false },
     { id: 'fu-2', menteeId: 'mentee-3', menteeName: 'Luis Paredes', type: 'Check-in', message: 'Verificar progreso en preparación de entrevistas FAANG', dueDate: new Date('2025-08-26'), completed: false },
-    { id: 'fu-3', menteeId: 'mentee-2', menteeName: 'Andrea Vásquez', type: 'Recomendacion', message: 'Enviar recursos de React hooks avanzados', dueDate: new Date('2025-08-20'), completed: false },
+    { id: 'fu-3', menteeId: 'mentee-2', menteeName: 'Andrea Vásquez', type: 'Recomendación', message: 'Enviar recursos de React hooks avanzados', dueDate: new Date('2025-08-20'), completed: false },
   ]);
 
   protected readonly completedFollowUps = signal<FollowUp[]>([

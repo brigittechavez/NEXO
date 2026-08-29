@@ -763,3 +763,1439 @@
     animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite !important;
   }
 }
+
+
+/* ================= AUTH SHELL =================
+   /login, /registro and /recuperar-contrasena share one centred surface: an
+   editorial visual panel and a clean form inside the same card. The shell
+   replaces the public chrome on these routes so the card is the whole screen. */
+
+.auth-shell {
+  position: relative;
+  display: flex;
+  min-height: 100svh;
+  align-items: center;
+  justify-content: center;
+  /* min-height, never height: the register form is taller than a short laptop
+     viewport, and the shell has to grow rather than clip its own card. */
+  padding: 1rem;
+}
+
+@media (min-width: 640px) {
+  .auth-shell {
+    padding: 2rem;
+  }
+}
+
+/* Same atmosphere family as the landing hero: light gathering into lavender,
+   reaching its flat page colour at the edges so nothing bands. Fixed, so a
+   tall register form scrolls over a continuous background. */
+.auth-shell__sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(80% 55% at 15% 5%, rgba(220, 215, 255, 0.75), rgba(220, 215, 255, 0) 68%),
+    radial-gradient(70% 50% at 88% 95%, rgba(221, 244, 255, 0.6), rgba(221, 244, 255, 0) 70%),
+    linear-gradient(to bottom, #f8f8f5 0%, #f3f1ff 50%, #f8f8f5 100%);
+}
+
+.dark .auth-shell__sky {
+  background:
+    radial-gradient(80% 55% at 15% 5%, rgba(91, 75, 255, 0.22), rgba(91, 75, 255, 0) 68%),
+    radial-gradient(70% 50% at 88% 95%, rgba(99, 216, 255, 0.1), rgba(99, 216, 255, 0) 70%),
+    linear-gradient(to bottom, #0c0b12 0%, #14121f 50%, #0c0b12 100%);
+}
+
+/* The routed component is a custom element, which is inline by default. Left
+   alone, the card is sized by its own content and login ends up narrower than
+   register — the surface visibly resizes when the tabs are switched. */
+.auth-shell app-auth,
+.auth-shell app-forgot-password {
+  display: block;
+  width: 100%;
+}
+
+/* ---- The card ---- */
+.auth-card {
+  position: relative;
+  width: 100%;
+  margin-inline: auto;
+  max-width: 1040px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #ffffff;
+  box-shadow:
+    0 30px 80px -34px rgba(43, 30, 140, 0.42),
+    0 0 0 1px rgba(91, 75, 255, 0.07);
+  animation: auth-card-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dark .auth-card {
+  background: #16141f;
+  box-shadow:
+    0 30px 80px -34px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(160, 148, 255, 0.12);
+}
+
+@media (min-width: 1024px) {
+  .auth-card {
+    display: grid;
+    grid-template-columns: 46fr 54fr;
+    border-radius: 40px;
+  }
+
+  /* The recovery card carries no visual panel, so it stays a single column. */
+  .auth-card--single {
+    display: block;
+    max-width: 520px;
+  }
+}
+
+@keyframes auth-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+}
+
+/* ---- Visual panel ----
+   Built from the landing hero's own vocabulary rather than a separate piece of
+   art: the same lavender sky, the same portrait treatment (.hero-orb__ring /
+   .hero-orb__img are reused verbatim) and the same drift keyframes. What the
+   hero states with concentric tracks around the search, this states with open
+   curves — paths rather than orbits, because here the subject is the journey,
+   not the query. */
+.auth-visual {
+  position: relative;
+  display: flex;
+  min-height: 224px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(91, 75, 255, 0.1);
+  /* Same gradient family as .hero__sky, turned upright for a tall panel. */
+  background:
+    radial-gradient(88% 42% at 50% 76%, rgba(91, 75, 255, 0.2) 0%, rgba(91, 75, 255, 0.06) 48%, rgba(91, 75, 255, 0) 76%),
+    radial-gradient(72% 40% at 16% 20%, rgba(220, 215, 255, 0.8), rgba(220, 215, 255, 0) 70%),
+    radial-gradient(64% 38% at 90% 58%, rgba(221, 244, 255, 0.62), rgba(221, 244, 255, 0) 72%),
+    linear-gradient(to bottom, #f7f6ff 0%, #efecff 54%, #f5f3fc 100%);
+}
+
+.dark .auth-visual {
+  border-color: rgba(160, 148, 255, 0.14);
+  background:
+    radial-gradient(88% 42% at 50% 76%, rgba(91, 75, 255, 0.34) 0%, rgba(91, 75, 255, 0.11) 48%, rgba(91, 75, 255, 0) 78%),
+    radial-gradient(64% 38% at 90% 58%, rgba(99, 216, 255, 0.12), rgba(99, 216, 255, 0) 72%),
+    linear-gradient(to bottom, #16141f 0%, #1b1830 54%, #14121f 100%);
+}
+
+@media (min-width: 1024px) {
+  .auth-visual {
+    min-height: 620px;
+    border-bottom: 0;
+    border-right: 1px solid rgba(91, 75, 255, 0.1);
+  }
+
+  .dark .auth-visual {
+    border-color: rgba(160, 148, 255, 0.14);
+  }
+}
+
+.auth-visual__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .auth-visual__content {
+    padding: 2.75rem;
+  }
+}
+
+.auth-visual__brand,
+.auth-visual__lede,
+.auth-visual__facts {
+  position: relative;
+  z-index: 2;
+  animation: auth-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-visual__lede {
+  animation-delay: 0.1s;
+}
+
+.auth-visual__facts {
+  animation-delay: 0.18s;
+}
+
+@keyframes auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.auth-visual__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  align-self: flex-start;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.auth-visual__lede {
+  margin-top: 1.25rem;
+  max-width: 66%;
+}
+
+@media (min-width: 1024px) {
+  .auth-visual__lede {
+    max-width: 20rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .auth-visual__lede {
+    margin-top: 2rem;
+  }
+}
+
+/* ---- Trajectories ----
+   Thin open curves that read as routes between people. Drawn with
+   preserveAspectRatio="none" so they always fill the panel, and with
+   non-scaling strokes so they stay hairlines at any aspect. */
+.auth-scene {
+  position: absolute;
+  inset: -1.5rem;
+  z-index: 0;
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  /* On the tall panel the scene is a real block in the column: it takes the
+     space between the copy and the figures instead of sitting behind them. */
+  .auth-scene {
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    flex: 1;
+    min-height: 240px;
+    margin-top: 1.75rem;
+  }
+}
+
+.auth-scene__paths {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.auth-path {
+  fill: none;
+  stroke: rgba(91, 75, 255, 0.3);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: auth-draw 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dark .auth-path {
+  stroke: rgba(160, 148, 255, 0.3);
+}
+
+.auth-path--2 {
+  stroke: rgba(91, 75, 255, 0.2);
+  animation-delay: 0.12s;
+}
+
+.dark .auth-path--2 {
+  stroke: rgba(160, 148, 255, 0.22);
+}
+
+.auth-path--3 {
+  stroke: rgba(99, 216, 255, 0.42);
+  animation-delay: 0.24s;
+}
+
+@keyframes auth-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---- Mentors on the paths ----
+   The portrait itself is the hero's: .hero-orb__ring and .hero-orb__img carry
+   the white ring, the violet drop shadow and the dark-mode variant, and the
+   .hero-orb--drift* classes carry both the entrance and the ambient float. Only
+   the placement and the sizes belong to this panel. */
+.auth-orb {
+  position: absolute;
+  display: block;
+  width: var(--s);
+  height: var(--s);
+  /* left/top name a point on a curve; the portrait is centred on that point.
+     Centred with margins rather than a transform because the reused hero
+     entrance animates `transform`, and would cancel it mid-flight. */
+  margin-left: calc(var(--s) / -2);
+  margin-top: calc(var(--s) / -2);
+  border-radius: 999px;
+}
+
+/* Coordinates sampled from the curves themselves, so every portrait actually
+   rests on a path instead of floating near one. */
+.auth-orb--1 {
+  --s: 92px;
+  left: 17.6%;
+  top: 77.1%;
+  /* Carlos, sobre p2 */
+}
+
+.auth-orb--2 {
+  --s: 78px;
+  left: 81%;
+  top: 31.1%;
+  /* Fernanda, sobre p3 */
+}
+
+.auth-orb--3 {
+  --s: 66px;
+  left: 52.7%;
+  top: 66.5%;
+  /* Andrés, sobre p1 */
+}
+
+.auth-orb--4 {
+  --s: 58px;
+  left: 27.6%;
+  top: 38.2%;
+  /* Gabriela, sobre p3 */
+}
+
+@media (max-width: 1023px) {
+  /* The copy owns the left of the band, so the portraits keep to the right
+     edge — and only two of them, because four at this size read as clutter. */
+  /* Percentages here are of the scene, which bleeds 1.5rem past the panel on
+     every side — so the usable range stops short of 100%. */
+  .auth-orb--1 {
+    --s: 58px;
+    left: 78%;
+    top: 30%;
+  }
+
+  .auth-orb--3 {
+    --s: 48px;
+    left: 85%;
+    top: 74%;
+  }
+
+  .auth-orb--2,
+  .auth-orb--4 {
+    display: none;
+  }
+}
+
+/* ---- Figures ---- */
+.auth-visual__facts {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(91, 75, 255, 0.14);
+}
+
+.dark .auth-visual__facts {
+  border-color: rgba(160, 148, 255, 0.16);
+}
+
+.auth-visual__fact strong {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #121214;
+}
+
+.dark .auth-visual__fact strong {
+  color: #f7f7f4;
+}
+
+.auth-visual__fact span {
+  font-size: 0.75rem;
+  color: #66666d;
+}
+
+.dark .auth-visual__fact span {
+  color: #a7a5af;
+}
+
+@media (max-width: 1023px) {
+  /* The band has room for the headline and nothing else. */
+  .auth-visual__facts,
+  .auth-visual__support {
+    display: none;
+  }
+}
+
+/* ---- Form panel ---- */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem 1.5rem 2rem;
+}
+
+@media (min-width: 640px) {
+  .auth-form {
+    padding: 2.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .auth-form {
+    padding: 2.5rem 3rem 2.75rem;
+  }
+}
+
+/* A quiet border on top of the filled input: enough edge to read as a field
+   before it is focused, without turning the form into a grid of boxes. */
+/* A real border, not an inset shadow: the focus and error states are
+   Tailwind rings, which are themselves box-shadows, so a box-shadow here would
+   replace them and the field would lose its focus ring entirely. */
+.auth-form .input-nexo {
+  border: 1px solid rgba(18, 18, 20, 0.08);
+}
+
+.dark .auth-form .input-nexo {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.auth-form .input-nexo:focus {
+  border-color: rgba(91, 75, 255, 0.45);
+}
+
+.auth-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #121214;
+}
+
+.dark .auth-label {
+  color: #f7f7f4;
+}
+
+/* ---- Segmented tabs ---- */
+.auth-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 999px;
+  background: #f1f1f4;
+}
+
+.dark .auth-tabs {
+  background: #201d2d;
+}
+
+/* The moving surface, so switching reads as one gesture instead of two states
+   swapping colour. */
+.auth-tabs__thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(91, 75, 255, 0.14);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark .auth-tabs__thumb {
+  background: #16141f;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.auth-tabs[data-active="register"] .auth-tabs__thumb {
+  transform: translateX(100%);
+}
+
+.auth-tab {
+  position: relative;
+  z-index: 1;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #66666d;
+  transition: color 0.3s ease;
+}
+
+.dark .auth-tab {
+  color: #a7a5af;
+}
+
+.auth-tab[aria-selected="true"] {
+  color: #121214;
+}
+
+.dark .auth-tab[aria-selected="true"] {
+  color: #f7f7f4;
+}
+
+.auth-tab:focus-visible {
+  outline: 2px solid #5b4bff;
+  outline-offset: 2px;
+}
+
+/* The panel that swaps under the tabs fades in rather than snapping. */
+.auth-panel {
+  animation: auth-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---- Password reveal ---- */
+.auth-reveal {
+  position: absolute;
+  right: 0.4rem;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  color: #66666d;
+  transform: translateY(-50%);
+  transition:
+    color 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.auth-reveal:hover {
+  color: #121214;
+  background: rgba(18, 18, 20, 0.05);
+}
+
+.dark .auth-reveal {
+  color: #a7a5af;
+}
+
+.dark .auth-reveal:hover {
+  color: #f7f7f4;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.auth-reveal:focus-visible {
+  outline: 2px solid #5b4bff;
+  outline-offset: 2px;
+}
+
+/* ---- Role and demo choices ---- */
+.auth-choice {
+  display: block;
+  width: 100%;
+  padding: 0.85rem;
+  border-radius: 16px;
+  border: 1px solid rgba(18, 18, 20, 0.1);
+  background: #ffffff;
+  text-align: left;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark .auth-choice {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: #201d2d;
+}
+
+/* The demo tiles lay their icon beside the label. Declared here rather than
+   with a Tailwind flex utility, which sits in the utilities layer and loses to
+   .auth-choice { display: block } further down the sheet. */
+.auth-choice--row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.auth-choice:hover {
+  transform: translateY(-1px);
+  border-color: rgba(91, 75, 255, 0.4);
+}
+
+.auth-choice:focus-visible {
+  outline: 2px solid #5b4bff;
+  outline-offset: 2px;
+}
+
+.auth-choice[aria-pressed="true"] {
+  border-color: #5b4bff;
+  background: rgba(91, 75, 255, 0.06);
+}
+
+.dark .auth-choice[aria-pressed="true"] {
+  background: rgba(91, 75, 255, 0.16);
+}
+
+.auth-choice:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ---- Hairline with a label ---- */
+.auth-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #66666d;
+}
+
+.dark .auth-rule {
+  color: #a7a5af;
+}
+
+.auth-rule::before,
+.auth-rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(18, 18, 20, 0.1);
+}
+
+.dark .auth-rule::before,
+.dark .auth-rule::after {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+
+/* ================= DASHBOARD SYSTEM =================
+   One vocabulary for both panels. The mentee and the mentor were drifting into
+   two products: different card weights, different list rows, different badge
+   colours. Everything below is shared, so a change lands on both at once. */
+
+/* ---- Surfaces ----
+   A hairline plus a very soft shadow, rather than a heavy drop shadow: the page
+   is light, and depth here comes from the edge, not from the darkness under it. */
+.panel {
+  border-radius: 20px;
+  border: 1px solid rgba(18, 18, 20, 0.06);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(43, 30, 140, 0.04);
+}
+
+.dark .panel {
+  border-color: rgba(255, 255, 255, 0.07);
+  background: #16141f;
+  box-shadow: none;
+}
+
+/* ---- Section headings ----
+   Serif for the label, a hairline that runs to the action on the right. The
+   rule is what makes a long dashboard scan as chapters instead of a stack. */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.section-head__title {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 1.375rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: #121214;
+}
+
+.dark .section-head__title {
+  color: #f7f7f4;
+}
+
+.section-head__rule {
+  flex: 1;
+  height: 1px;
+  background: rgba(18, 18, 20, 0.09);
+}
+
+.dark .section-head__rule {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.section-head__action {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #5b4bff;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.section-head__action:hover {
+  color: #4938e8;
+}
+
+.dark .section-head__action {
+  color: #63d8ff;
+}
+
+/* ---- Metric card ----
+   Accent tints carry the icon and the meter. Each tone declares a chip colour
+   and an accent that is dark enough to read as text or as a stroke — the acid
+   lime and the electric cyan are display colours, not ink, so their ink-safe
+   relatives are used for anything that has to be legible. */
+.metric {
+  --chip: rgba(91, 75, 255, 0.1);
+  --accent: #4938e8;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.125rem 1.25rem 1.25rem;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.metric:hover {
+  transform: translateY(-2px);
+  border-color: rgba(91, 75, 255, 0.22);
+  box-shadow: 0 8px 24px -12px rgba(43, 30, 140, 0.28);
+}
+
+.metric--cyan {
+  --chip: rgba(99, 216, 255, 0.22);
+  --accent: #0e7a9e;
+}
+
+.metric--lime {
+  --chip: rgba(217, 255, 67, 0.38);
+  --accent: #5c7a00;
+}
+
+.metric--ink {
+  --chip: rgba(18, 18, 20, 0.06);
+  /* Not pure ink: as a 3px meter, black outweighs every other card. */
+  --accent: #3a3a42;
+}
+
+.dark .metric--ink {
+  --chip: rgba(255, 255, 255, 0.08);
+  --accent: #f7f7f4;
+}
+
+.dark .metric--cyan {
+  --accent: #63d8ff;
+}
+
+.dark .metric--lime {
+  --accent: #c7ea4b;
+}
+
+.dark .metric {
+  --accent: #a094ff;
+}
+
+.metric__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* The chip is the same size as the trend pill beside it, so the row reads as
+   one line rather than as a block floating above the content. */
+.metric__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 12px;
+  background: var(--chip);
+  color: var(--accent);
+}
+
+.metric__trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #15803d;
+}
+
+.dark .metric__trend {
+  color: #4ade80;
+}
+
+.metric__trend--down {
+  color: #dc2626;
+}
+
+.dark .metric__trend--down {
+  color: #f87171;
+}
+
+.metric__value {
+  margin-top: 0.875rem;
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: #121214;
+  font-variant-numeric: tabular-nums;
+}
+
+.dark .metric__value {
+  color: #f7f7f4;
+}
+
+.metric__label {
+  margin-top: 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #66666d;
+}
+
+.dark .metric__label {
+  color: #a7a5af;
+}
+
+/* The micro-signal: a two-pixel meter in the card's own accent. Only drawn when
+   the metric actually has a ratio to show, so it never becomes decoration. */
+.metric__meter {
+  margin-top: auto;
+  padding-top: 0.875rem;
+}
+
+.metric__meter span {
+  display: block;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(18, 18, 20, 0.07);
+  overflow: hidden;
+}
+
+.dark .metric__meter span {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.metric__meter i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---- List rows ----
+   Used by pending tasks, activity and session history in both panels. */
+.row-item {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  padding: 0.875rem 1.125rem;
+  border-radius: 16px;
+  border: 1px solid rgba(18, 18, 20, 0.06);
+  background: #ffffff;
+  text-align: left;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark .row-item {
+  border-color: rgba(255, 255, 255, 0.07);
+  background: #16141f;
+}
+
+.row-item:hover {
+  transform: translateX(2px);
+  border-color: rgba(91, 75, 255, 0.24);
+}
+
+.row-item:focus-visible,
+.row-item:focus-within {
+  outline: 2px solid #5b4bff;
+  outline-offset: 2px;
+}
+
+.row-item__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: rgba(91, 75, 255, 0.1);
+  color: #4938e8;
+}
+
+.dark .row-item__icon {
+  background: rgba(91, 75, 255, 0.2);
+  color: #a094ff;
+}
+
+/* Two lines rather than a hard cut: on a phone the pill eats enough of the
+   row that a single truncated line loses the point of the task. */
+.row-item__title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #121214;
+}
+
+.dark .row-item__title {
+  color: #f7f7f4;
+}
+
+.row-item__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+  font-size: 0.8125rem;
+  color: #66666d;
+}
+
+.dark .row-item__meta {
+  color: #a7a5af;
+}
+
+/* ---- Status pills ----
+   Three states, three readings. Colour is never the only signal: each one keeps
+   its own word, and the dot gives a second, non-colour cue. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-shrink: 0;
+  padding: 0.25rem 0.625rem 0.25rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: rgba(18, 18, 20, 0.05);
+  color: #5a5a63;
+}
+
+.dark .status {
+  background: rgba(255, 255, 255, 0.08);
+  color: #a7a5af;
+}
+
+.status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.85;
+}
+
+.status--done {
+  background: rgba(34, 197, 94, 0.12);
+  color: #15803d;
+}
+
+.dark .status--done {
+  background: rgba(34, 197, 94, 0.16);
+  color: #4ade80;
+}
+
+.status--active {
+  background: rgba(91, 75, 255, 0.12);
+  color: #4938e8;
+}
+
+.dark .status--active {
+  background: rgba(91, 75, 255, 0.22);
+  color: #a094ff;
+}
+
+.status--soon {
+  background: rgba(99, 216, 255, 0.2);
+  color: #0e7a9e;
+}
+
+.dark .status--soon {
+  background: rgba(99, 216, 255, 0.16);
+  color: #63d8ff;
+}
+
+/* ---- Roadmap ----
+   The rail is drawn once behind the steps and coloured by state, so the line
+   itself tells you how far along the plan is before you read a word. */
+.roadmap {
+  position: relative;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: 1rem;
+  padding: 0.875rem 0;
+}
+
+/* The connector belongs to the step above it, so the last one draws nothing. */
+.step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 1.25rem;
+  top: 3rem;
+  bottom: -0.5rem;
+  width: 2px;
+  border-radius: 999px;
+  background: rgba(18, 18, 20, 0.08);
+}
+
+.dark .step:not(:last-child)::before {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.step--done:not(:last-child)::before {
+  background: linear-gradient(to bottom, #22c55e, rgba(34, 197, 94, 0.35));
+}
+
+.step--active:not(:last-child)::before {
+  background: linear-gradient(to bottom, #5b4bff, rgba(18, 18, 20, 0.08));
+}
+
+.step__marker {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(18, 18, 20, 0.08);
+  background: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #66666d;
+}
+
+.dark .step__marker {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: #16141f;
+  color: #a7a5af;
+}
+
+.step--done .step__marker {
+  border-color: transparent;
+  background: rgba(34, 197, 94, 0.14);
+  color: #15803d;
+}
+
+.dark .step--done .step__marker {
+  background: rgba(34, 197, 94, 0.18);
+  color: #4ade80;
+}
+
+/* The step in play is the only filled marker on the page, with one soft halo
+   so the eye lands on it before anything else. */
+.step--active .step__marker {
+  border-color: transparent;
+  background: #5b4bff;
+  color: #ffffff;
+  box-shadow: 0 0 0 5px rgba(91, 75, 255, 0.14);
+}
+
+.step__body {
+  padding-top: 0.35rem;
+  min-width: 0;
+}
+
+.step__title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #121214;
+}
+
+.dark .step__title {
+  color: #f7f7f4;
+}
+
+.step--pending .step__title {
+  color: #66666d;
+  font-weight: 500;
+}
+
+.dark .step--pending .step__title {
+  color: #a7a5af;
+}
+
+.step__note {
+  margin-top: 0.2rem;
+  font-size: 0.8125rem;
+  color: #66666d;
+}
+
+.dark .step__note {
+  color: #a7a5af;
+}
+
+/* ---- Sidebar ----
+   Flat before: every item the same weight, the active one only a pale wash.
+   Now the active item owns a surface, an accent rail and a darker label. */
+.side-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #66666d;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.dark .side-link {
+  color: #a7a5af;
+}
+
+.side-link__icon {
+  color: #8d8d97;
+  transition: color 0.2s ease;
+}
+
+.dark .side-link__icon {
+  color: #7e7c88;
+}
+
+.side-link:hover {
+  background: rgba(18, 18, 20, 0.04);
+  color: #121214;
+}
+
+.side-link:hover .side-link__icon {
+  color: #121214;
+}
+
+.dark .side-link:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #f7f7f4;
+}
+
+.dark .side-link:hover .side-link__icon {
+  color: #f7f7f4;
+}
+
+.side-link.is-active {
+  background: rgba(91, 75, 255, 0.09);
+  color: #4938e8;
+  font-weight: 600;
+}
+
+.dark .side-link.is-active {
+  background: rgba(91, 75, 255, 0.2);
+  color: #c3bbff;
+}
+
+.side-link.is-active .side-link__icon {
+  color: #5b4bff;
+}
+
+.dark .side-link.is-active .side-link__icon {
+  color: #a094ff;
+}
+
+/* A short accent rail on the active item — the one piece of chrome that makes
+   the current section unmistakable at a glance. */
+.side-link.is-active::before {
+  content: '';
+  position: absolute;
+  left: -0.75rem;
+  top: 50%;
+  width: 3px;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: #5b4bff;
+  transform: translateY(-50%);
+  animation: side-rail 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes side-rail {
+  from {
+    opacity: 0;
+    height: 0;
+  }
+}
+
+/* The account block reads as one surface instead of two stacked rows. */
+.side-account {
+  border-radius: 16px;
+  border: 1px solid rgba(18, 18, 20, 0.06);
+  background: rgba(248, 248, 245, 0.8);
+  padding: 0.75rem;
+}
+
+.dark .side-account {
+  border-color: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.side-logout {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #66666d;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.side-logout:hover {
+  background: rgba(220, 38, 38, 0.08);
+  color: #dc2626;
+}
+
+.dark .side-logout {
+  color: #a7a5af;
+}
+
+.dark .side-logout:hover {
+  background: rgba(248, 113, 113, 0.12);
+  color: #f87171;
+}
+
+/* ---- Empty state ----
+   The mark sits on the same lavender sky the hero and the login use, with two
+   faint rings around it: present enough to be a composition, quiet enough to
+   stay out of the way of the sentence that matters. */
+.empty-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: #5b4bff;
+  background:
+    radial-gradient(70% 70% at 50% 30%, rgba(220, 215, 255, 0.9), rgba(220, 215, 255, 0) 72%),
+    linear-gradient(to bottom, #f4f2ff, #eeebff);
+}
+
+.dark .empty-mark {
+  color: #a094ff;
+  background:
+    radial-gradient(70% 70% at 50% 30%, rgba(91, 75, 255, 0.28), rgba(91, 75, 255, 0) 72%),
+    linear-gradient(to bottom, #201d2d, #16141f);
+}
+
+.empty-mark::before,
+.empty-mark::after {
+  content: '';
+  position: absolute;
+  border-radius: 999px;
+  border: 1px solid rgba(91, 75, 255, 0.16);
+}
+
+.dark .empty-mark::before,
+.dark .empty-mark::after {
+  border-color: rgba(160, 148, 255, 0.2);
+}
+
+.empty-mark::before {
+  inset: -0.625rem;
+}
+
+.empty-mark::after {
+  inset: -1.375rem;
+  border-color: rgba(91, 75, 255, 0.09);
+}
+
+.dark .empty-mark::after {
+  border-color: rgba(160, 148, 255, 0.12);
+}
+
+
+/* ---- Availability slot ----
+   Neutral at rest, a violet edge on hover, the brand violet when chosen. The
+   chosen chip also carries a tick, so the state is never colour alone. */
+.slot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: rgba(241, 241, 244, 0.7);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: #121214;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.dark .slot-chip {
+  background: rgba(32, 29, 45, 0.7);
+  color: #f7f7f4;
+}
+
+.slot-chip:hover {
+  border-color: rgba(91, 75, 255, 0.45);
+  background: rgba(91, 75, 255, 0.06);
+}
+
+.slot-chip:focus-visible {
+  outline: 2px solid #5b4bff;
+  outline-offset: 2px;
+}
+
+.slot-chip.is-selected {
+  border-color: #4938e8;
+  background: #5b4bff;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.dark .slot-chip.is-selected {
+  background: #5b4bff;
+  color: #ffffff;
+}
+
+.slot-chip.is-selected:hover {
+  background: #4938e8;
+}
+
+
+/* ---- Booking: option card ----
+   One of N. The violet edge stays, joined by a tinted surface and a tick, so
+   the chosen package is not told by colour alone. */
+.option-card {
+  display: block;
+  width: 100%;
+  padding: 1.25rem;
+  border-radius: 24px;
+  border: 2px solid rgba(241, 241, 244, 0.9);
+  background: #ffffff;
+  text-align: left;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark .option-card {
+  border-color: rgba(32, 29, 45, 0.9);
+  background: #16141f;
+}
+
+.option-card:hover {
+  border-color: rgba(91, 75, 255, 0.35);
+  transform: translateY(-1px);
+}
+
+.option-card:focus-visible {
+  outline: 2px solid #5b4bff;
+  outline-offset: 3px;
+}
+
+.option-card.is-selected {
+  border-color: #5b4bff;
+  background: rgba(91, 75, 255, 0.05);
+}
+
+.dark .option-card.is-selected {
+  background: rgba(91, 75, 255, 0.14);
+}
+
+/* ---- Booking: step footer ----
+   Every step ends the same way: where you are, and the way on. On a phone it
+   sticks to the bottom of the viewport — `sticky`, not `fixed`, so it takes
+   part in the flow and can never sit on top of the content above it. */
+/* Sticky at every size, not just on phones. With three packages to read the
+   footer landed at the very bottom edge of a laptop screen — present, but past
+   the fold, so the way forward looked like it did not exist. */
+.step-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+  margin-inline: -1rem;
+  border-top: 1px solid rgba(18, 18, 20, 0.08);
+  background: rgba(248, 248, 245, 0.94);
+  backdrop-filter: blur(8px);
+  padding: 0.875rem 1rem calc(0.875rem + env(safe-area-inset-bottom));
+}
+
+.dark .step-footer {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(12, 11, 18, 0.94);
+}
+
+/* The payment step carries its action inside the summary card, so a pinned bar
+   holding only "Atrás" would buy nothing and sit over the card while it
+   scrolls. There it stays in the flow. */
+.step-footer--static {
+  position: static;
+}
+
+/* Room under the last of the content so the pinned bar never ends up covering
+   it once the page is scrolled to the bottom. */
+.step-body {
+  padding-bottom: 1rem;
+}
+
+.step-footer__hint {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.8125rem;
+  color: #66666d;
+}
+
+.dark .step-footer__hint {
+  color: #a7a5af;
+}
+
+@media (max-width: 767px) {
+  /* The hint would squeeze the buttons on a narrow screen. */
+  .step-footer__hint {
+    display: none;
+  }
+
+  .step-footer .btn-primary {
+    flex: 1;
+    justify-content: center;
+  }
+}

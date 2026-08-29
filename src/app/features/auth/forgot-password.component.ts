@@ -6,117 +6,164 @@ import { LogoComponent } from '../../shared/ui/logo.component';
 import { ButtonComponent } from '../../shared/ui/button.component';
 import { AuthService } from '../../core/services/auth.service';
 
+/**
+ * Password recovery.
+ *
+ * Same shell and same card as login, narrowed to a single column: there is one
+ * field and one decision here, so a visual panel beside it would be decoration
+ * rather than context.
+ */
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule, LogoComponent, ButtonComponent],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-off-white dark:bg-dark-bg px-4">
-      <div class="w-full max-w-md">
-        <!-- Logo -->
-        <div class="text-center mb-8">
-          <a routerLink="/" class="inline-flex items-center gap-2">
-            <app-logo variant="mark" [height]="36" alt="" />
-            <span class="text-xl font-bold tracking-tight text-ink dark:text-dark-text">NEXO</span>
-          </a>
-        </div>
+    <div class="auth-card auth-card--single">
+      <div class="auth-form">
+        <a routerLink="/" class="inline-flex items-center gap-2 self-start">
+          <app-logo variant="mark" [height]="28" alt="" />
+          <span class="text-lg font-bold tracking-tight text-ink dark:text-dark-text">NEXO</span>
+        </a>
 
         @if (!emailSent()) {
-          <div class="bg-white dark:bg-dark-surface rounded-card-lg p-8 shadow-soft-sm">
-            <div class="text-center mb-8">
-              <div class="w-14 h-14 mx-auto mb-4 bg-nexo-violet/10 rounded-full flex items-center justify-center">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5B4BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                  <path d="M7 11V7a5 5 0 0110 0v4"></path>
-                </svg>
-              </div>
-              <h1 class="text-heading-md font-bold text-ink dark:text-dark-text mb-2">
-                Recuperar contrasena
-              </h1>
-              <p class="text-sm text-muted-text dark:text-dark-muted">
-                Ingresa tu correo y te enviaremos un enlace para restablecer tu contrasena
-              </p>
-            </div>
+          <h1 class="mt-7 text-heading-md text-ink dark:text-dark-text">Recuperar contraseña</h1>
+          <p class="mt-2 text-[0.95rem] leading-relaxed text-muted-text dark:text-dark-muted">
+            Escribe el correo con el que entras a NEXO y te enviaremos un enlace para restablecer tu
+            contraseña.
+          </p>
 
-            <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-5">
-              <div>
-                <label class="block text-sm font-medium text-ink dark:text-dark-text mb-1.5">
-                  Correo electronico
-                </label>
-                <input
-                  formControlName="email"
-                  type="email"
-                  placeholder="tu&#64;email.com"
-                  class="input-nexo"
-                  [class.input-error]="form.get('email')?.invalid && form.get('email')?.touched"
-                  [attr.aria-invalid]="(form.get('email')?.invalid && form.get('email')?.touched) ? true : null"
-                />
-                @if (form.get('email')?.invalid && form.get('email')?.touched) {
-                  <p class="mt-1.5 text-sm text-red-500">
-                    @if (form.get('email')?.errors?.['required']) {
-                      El correo es obligatorio
-                    } @else if (form.get('email')?.errors?.['email']) {
-                      Ingresa un correo valido
-                    }
-                  </p>
-                }
-              </div>
-
-              @if (errorMessage()) {
-                <div class="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-input">
-                  <p class="text-sm text-red-600 dark:text-red-400">{{ errorMessage() }}</p>
-                </div>
+          <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-panel mt-6 space-y-4">
+            <div>
+              <label class="auth-label" for="recover-email">Correo electrónico</label>
+              <input
+                id="recover-email"
+                formControlName="email"
+                type="email"
+                autocomplete="email"
+                placeholder="tu&#64;email.com"
+                class="input-nexo"
+                [class.input-error]="showError()"
+                [attr.aria-invalid]="showError() ? true : null"
+              />
+              @if (showError()) {
+                <p class="mt-1.5 text-sm text-red-500">
+                  @if (form.get('email')?.errors?.['required']) {
+                    El correo es obligatorio
+                  } @else {
+                    Ingresa un correo válido
+                  }
+                </p>
               }
-
-              <nx-button
-                variant="primary"
-                size="lg"
-                [disabled]="form.invalid || isLoading()"
-                (clicked)="onSubmit()">
-                @if (isLoading()) {
-                  <svg class="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Enviando...
-                } @else {
-                  Enviar enlace de recuperacion
-                }
-              </nx-button>
-            </form>
-          </div>
-        } @else {
-          <div class="bg-white dark:bg-dark-surface rounded-card-lg p-8 shadow-soft-sm text-center">
-            <div class="w-14 h-14 mx-auto mb-4 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 11.08V12a10 10 0 11-5.93-9.14"></path>
-                <polyline points="22 4 12 14.01 9 11.01"></polyline>
-              </svg>
             </div>
-            <h2 class="text-heading-md font-bold text-ink dark:text-dark-text mb-2">
-              Revisa tu correo
-            </h2>
-            <p class="text-sm text-muted-text dark:text-dark-muted mb-6">
-              Hemos enviado un enlace de recuperacion a <strong>{{ sentEmail() }}</strong>. Revisa tu bandeja de entrada y sigue las instrucciones.
+
+            @if (errorMessage()) {
+              <div
+                class="rounded-input border border-red-200 bg-red-50 p-3 dark:border-red-800 dark:bg-red-900/20"
+                role="alert"
+              >
+                <p class="text-sm text-red-600 dark:text-red-400">{{ errorMessage() }}</p>
+              </div>
+            }
+
+            <nx-button
+              class="w-full"
+              variant="primary"
+              size="lg"
+              type="submit"
+              [loading]="isLoading()"
+              [disabled]="isLoading()"
+            >
+              @if (isLoading()) {
+                <svg
+                  class="-ml-1 mr-1 h-4 w-4 animate-spin"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <circle
+                    class="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  ></circle>
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+                Enviando…
+              } @else {
+                Enviar enlace de recuperación
+              }
+            </nx-button>
+          </form>
+        } @else {
+          <div class="auth-panel mt-7">
+            <span
+              class="flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#22C55E"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+            </span>
+
+            <h1 class="mt-5 text-heading-md text-ink dark:text-dark-text">Revisa tu correo</h1>
+            <p class="mt-2 text-[0.95rem] leading-relaxed text-muted-text dark:text-dark-muted">
+              Enviamos un enlace de recuperación a
+              <strong class="text-ink dark:text-dark-text">{{ sentEmail() }}</strong
+              >. Ábrelo desde este mismo dispositivo para volver a entrar.
             </p>
-            <p class="text-xs text-muted-text dark:text-dark-muted mb-6">
-              No recibiste el correo? Revisa tu carpeta de spam o intenta de nuevo.
+            <p class="mt-3 text-sm text-muted-text dark:text-dark-muted">
+              ¿No llegó? Revisa la carpeta de spam o
+              <button
+                type="button"
+                class="font-semibold text-nexo-violet hover:underline"
+                (click)="reset()"
+              >
+                inténtalo con otro correo</button
+              >.
             </p>
-            <a routerLink="/login" class="btn-primary inline-flex">
-              Volver al inicio de sesion
+
+            <a routerLink="/login" class="btn-primary btn-lg mt-7 w-full">
+              Volver al inicio de sesión
             </a>
           </div>
         }
 
-        <p class="text-center mt-6">
-          <a routerLink="/login" class="text-sm font-medium text-nexo-violet hover:text-electric-indigo transition-colors flex items-center justify-center gap-1">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19 12H5"></path>
-              <polyline points="12 19 5 12 12 5"></polyline>
-            </svg>
-            Volver al inicio de sesion
-          </a>
-        </p>
+        <a
+          routerLink="/login"
+          class="mt-8 inline-flex border-t border-black/10 pt-6 dark:border-white/10 items-center justify-center gap-1.5 text-sm font-semibold text-nexo-violet transition-colors hover:text-electric-indigo dark:text-electric-cyan"
+        >
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M19 12H5" />
+            <polyline points="12 19 5 12 12 5" />
+          </svg>
+          Volver al inicio de sesión
+        </a>
       </div>
     </div>
   `,
@@ -134,8 +181,23 @@ export class ForgotPasswordComponent {
     email: ['', [Validators.required, Validators.email]],
   });
 
+  /** The field only turns red once the visitor has actually left it. */
+  protected showError(): boolean {
+    const control = this.form.get('email');
+    return !!control && control.invalid && control.touched;
+  }
+
+  /** Back to the form without a reload, for a mistyped address. */
+  protected reset(): void {
+    this.emailSent.set(false);
+    this.form.reset();
+  }
+
   async onSubmit(): Promise<void> {
-    if (this.form.invalid) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
 
     this.isLoading.set(true);
     this.errorMessage.set('');

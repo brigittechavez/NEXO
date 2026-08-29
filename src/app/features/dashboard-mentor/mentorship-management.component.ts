@@ -218,7 +218,7 @@ interface Mentorship {
               <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted-text/40 mx-auto mb-3">
                 <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
               </svg>
-              <p class="text-muted-text dark:text-dark-muted font-medium">Aun no has creado mentorías</p>
+              <p class="text-muted-text dark:text-dark-muted font-medium">Aún no has creado mentorías</p>
               <p class="text-sm text-muted-text/60 dark:text-dark-muted/60 mt-1">Crea tu primera mentoría para empezar a recibir alumnos</p>
             </div>
           </nx-card>

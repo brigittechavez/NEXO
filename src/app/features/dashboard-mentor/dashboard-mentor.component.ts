@@ -3,10 +3,11 @@ import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { CardComponent } from '../../shared/ui/card.component';
 import { BadgeComponent } from '../../shared/ui/badge.component';
-import { StatCardComponent } from '../../shared/ui/stat-card.component';
+import { MetricCardComponent } from '../../shared/ui/metric-card.component';
 import { SessionCardComponent } from '../../shared/ui/session-card.component';
 import { MenteeCardComponent } from '../../shared/ui/mentee-card.component';
 import { SkeletonComponent } from '../../shared/ui/skeleton.component';
+import { IconComponent } from '../../shared/ui/icon.component';
 import {
   DEMO_MENTOR,
   DEMO_MENTOR_ACTIVE_MENTEES,
@@ -22,22 +23,29 @@ import {
     DatePipe,
     CardComponent,
     BadgeComponent,
-    StatCardComponent,
+    MetricCardComponent,
     SessionCardComponent,
     MenteeCardComponent,
     SkeletonComponent,
+    IconComponent,
   ],
   template: `
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <!-- Header -->
-      <div class="mb-8">
-        <h1 class="text-3xl font-bold text-ink dark:text-dark-text tracking-tight">
+    <div class="mx-auto max-w-7xl">
+      <!-- Header. Same shape as the mentee's: eyebrow, serif greeting, a line
+           that says what is actually waiting. -->
+      <header class="mb-8">
+        <p
+          class="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-nexo-violet dark:text-electric-cyan"
+        >
+          {{ todayLabel() }}
+        </p>
+        <h1 class="mt-2 font-serif text-[2rem] leading-[1.1] text-ink md:text-[2.5rem] dark:text-dark-text">
           Hola, {{ mentorName }}
         </h1>
-        <p class="text-muted-text dark:text-dark-muted mt-1">
-          Este es tu resumen de mentoría para hoy
+        <p class="mt-1.5 text-[0.95rem] text-muted-text dark:text-dark-muted">
+          {{ headerSummary() }}
         </p>
-      </div>
+      </header>
 
       <!-- Pending follow-ups alert -->
       @if (pendingFollowUps().length > 0) {
@@ -59,7 +67,8 @@ import {
       <!-- Section 1: Upcoming Sessions -->
       <section class="mb-10">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="text-xl font-bold text-ink dark:text-dark-text">Proximas sesiones</h2>
+          <h2 class="section-head__title">Próximas sesiones</h2>
+          <span class="section-head__rule" aria-hidden="true"></span>
           <a routerLink="/dashboard/mentor/mentees" class="text-sm font-semibold text-nexo-violet hover:underline">
             Ver todas
           </a>
@@ -109,7 +118,8 @@ import {
       <!-- Section 2: Active Mentees & Progress -->
       <section class="mb-10">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="text-xl font-bold text-ink dark:text-dark-text">Alumnos activos</h2>
+          <h2 class="section-head__title">Alumnos activos</h2>
+          <span class="section-head__rule" aria-hidden="true"></span>
           <a routerLink="/dashboard/mentor/mentees" class="text-sm font-semibold text-nexo-violet hover:underline">
             Gestionar
           </a>
@@ -135,7 +145,7 @@ import {
               <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted-text/40 mx-auto mb-3">
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
               </svg>
-              <p class="text-muted-text dark:text-dark-muted font-medium">Aun no tienes alumnos activos</p>
+              <p class="text-muted-text dark:text-dark-muted font-medium">Aún no tienes alumnos activos</p>
               <p class="text-sm text-muted-text/60 dark:text-dark-muted/60 mt-1">Publica tus mentorías para empezar a recibir solicitudes</p>
             </div>
           </nx-card>
@@ -157,7 +167,8 @@ import {
       <!-- Section 3: Pending Follow-ups (compact) -->
       <section class="mb-10">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="text-xl font-bold text-ink dark:text-dark-text">Seguimientos pendientes</h2>
+          <h2 class="section-head__title">Seguimientos pendientes</h2>
+          <span class="section-head__rule" aria-hidden="true"></span>
           <a routerLink="/dashboard/mentor/seguimientos" class="text-sm font-semibold text-nexo-violet hover:underline">
             Ver todos
           </a>
@@ -200,7 +211,8 @@ import {
       <!-- Section 4: New Bookings -->
       <section class="mb-10">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="text-xl font-bold text-ink dark:text-dark-text">Nuevas reservas</h2>
+          <h2 class="section-head__title">Nuevas reservas</h2>
+          <span class="section-head__rule" aria-hidden="true"></span>
         </div>
         @if (newBookings().length === 0) {
           <nx-card [hover]="false">
@@ -235,7 +247,10 @@ import {
 
       <!-- Section 5: Metrics -->
       <section class="mb-10">
-        <h2 class="text-xl font-bold text-ink dark:text-dark-text mb-4">Metricas</h2>
+        <div class="section-head">
+          <h2 class="section-head__title">Métricas</h2>
+          <span class="section-head__rule" aria-hidden="true"></span>
+        </div>
         @if (loading()) {
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             @for (i of [1, 2, 3, 4]; track i) {
@@ -249,37 +264,49 @@ import {
             }
           </div>
         } @else {
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <nx-stat-card
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <nx-metric-card
               label="Sesiones completadas"
               [value]="metrics().completedSessions"
               [icon]="sessionsIcon"
-              [trend]="{ direction: 'up', value: '+12 este mes' }"
-            ></nx-stat-card>
-            <nx-stat-card
+              color="violet"
+              trend="up"
+              trendValue="+12 este mes"
+            />
+            <nx-metric-card
               label="Alumnos activos"
               [value]="metrics().activeMentees"
               [icon]="menteesIcon"
-            ></nx-stat-card>
-            <nx-stat-card
-              label="Calificacion promedio"
+              color="cyan"
+            />
+            <nx-metric-card
+              label="Calificación promedio"
               [value]="metrics().averageRating"
               [icon]="starIcon"
-              [trend]="{ direction: 'up', value: '+0.1' }"
-            ></nx-stat-card>
-            <nx-stat-card
-              label="Tasa de finalizacion"
+              color="lime"
+              [progress]="metrics().averageRating * 20"
+              trend="up"
+              trendValue="+0.1"
+            />
+            <nx-metric-card
+              label="Tasa de finalización"
               [value]="metrics().completionRate + '%'"
               [icon]="checkIcon"
-              [trend]="{ direction: 'up', value: '+2%' }"
-            ></nx-stat-card>
+              color="ink"
+              [progress]="metrics().completionRate"
+              trend="up"
+              trendValue="+2%"
+            />
           </div>
         }
       </section>
 
       <!-- Section 6: Recent Activity -->
       <section class="mb-10">
-        <h2 class="text-xl font-bold text-ink dark:text-dark-text mb-4">Actividad reciente</h2>
+        <div class="section-head">
+          <h2 class="section-head__title">Actividad reciente</h2>
+          <span class="section-head__rule" aria-hidden="true"></span>
+        </div>
         @if (recentActivity().length === 0) {
           <nx-card [hover]="false">
             <div class="text-center py-6">
@@ -289,20 +316,15 @@ import {
         } @else {
           <div class="space-y-3">
             @for (activity of recentActivity(); track activity.id) {
-              <nx-card [hover]="false">
-                <div class="flex items-start gap-3">
-                  <div
-                    class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
-                    [class]="activity.iconBg"
-                  >
-                    <span [innerHTML]="activity.icon" class="w-4 h-4"></span>
-                  </div>
-                  <div class="min-w-0 flex-1">
-                    <p class="text-sm text-ink dark:text-dark-text">{{ activity.text }}</p>
-                    <p class="text-xs text-muted-text dark:text-dark-muted mt-0.5">{{ activity.time }}</p>
-                  </div>
-                </div>
-              </nx-card>
+              <div class="row-item">
+                <span class="row-item__icon !rounded-full" [class]="activity.iconBg">
+                  <nx-icon [name]="activity.icon" [size]="16" />
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="row-item__title block text-sm !font-medium">{{ activity.text }}</span>
+                  <span class="row-item__meta">{{ activity.time }}</span>
+                </span>
+              </div>
             }
           </div>
         }
@@ -314,10 +336,25 @@ import {
   `],
 })
 export class DashboardMentorComponent {
-  protected readonly sessionsIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
-  protected readonly menteesIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
-  protected readonly starIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
-  protected readonly checkIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+  protected readonly todayLabel = computed(() =>
+    new Intl.DateTimeFormat('es-PE', { weekday: 'long', day: 'numeric', month: 'long' })
+      .format(new Date())
+  );
+
+  protected readonly headerSummary = computed(() => {
+    const sessions = this.upcomingSessions().length;
+    const follow = this.pendingFollowUps().length;
+    const parts: string[] = [];
+    if (sessions > 0) parts.push(sessions === 1 ? '1 sesión agendada' : sessions + ' sesiones agendadas');
+    if (follow > 0)
+      parts.push(follow === 1 ? '1 seguimiento por cerrar' : follow + ' seguimientos por cerrar');
+    return parts.length ? 'Tienes ' + parts.join(' y ') + '.' : 'Sin pendientes por ahora.';
+  });
+
+  protected readonly sessionsIcon = 'calendar';
+  protected readonly menteesIcon = 'users';
+  protected readonly starIcon = 'star';
+  protected readonly checkIcon = 'checkCircle';
 
   protected readonly mentorName = DEMO_MENTOR.name;
   protected readonly loading = signal(true);
@@ -326,7 +363,7 @@ export class DashboardMentorComponent {
   protected readonly metrics = signal(DEMO_MENTOR_METRICS);
 
   protected readonly pendingFollowUps = signal([
-    { id: 'fu-1', menteeName: 'María García', type: 'Revision de tarea', message: 'Revisar avance del proyecto e-commerce en Angular', dueDate: new Date('2025-08-23') },
+    { id: 'fu-1', menteeName: 'María García', type: 'Revisión de tarea', message: 'Revisar avance del proyecto e-commerce en Angular', dueDate: new Date('2025-08-23') },
     { id: 'fu-2', menteeName: 'Luis Paredes', type: 'Check-in', message: 'Verificar progreso en preparación de entrevistas FAANG', dueDate: new Date('2025-08-26') },
   ]);
 
@@ -340,10 +377,10 @@ export class DashboardMentorComponent {
   );
 
   protected readonly recentActivity = signal([
-    { id: 'a-1', text: 'María García completó la sesion sobre entrevista tecnica', time: 'Hace 2 horas', icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>', iconBg: 'bg-green-100 text-green-600' },
-    { id: 'a-2', text: 'Andrea Vásquez reservó una sesion de React hooks avanzados', time: 'Hace 5 horas', icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>', iconBg: 'bg-nexo-violet/10 text-nexo-violet' },
-    { id: 'a-3', text: 'Luis Paredes dejó una calificacion de 5 estrellas', time: 'Ayer', icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>', iconBg: 'bg-amber-100 text-amber-600' },
-    { id: 'a-4', text: 'Nueva solicitud de mentoría de María García', time: 'Hace 2 dias', icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>', iconBg: 'bg-electric-cyan/10 text-electric-cyan' },
+    { id: 'a-1', text: 'María García completó la sesión sobre entrevista técnica', time: 'Hace 2 horas', icon: 'checkCircle', iconBg: 'bg-green-500/12 text-[#15803D] dark:text-[#4ade80]' },
+    { id: 'a-2', text: 'Andrea Vásquez reservó una sesión de React hooks avanzados', time: 'Hace 5 horas', icon: 'calendar', iconBg: 'bg-nexo-violet/12 text-electric-indigo dark:text-[#a094ff]' },
+    { id: 'a-3', text: 'Luis Paredes dejó una calificación de 5 estrellas', time: 'Ayer', icon: 'star', iconBg: 'bg-amber-400/18 text-amber-600 dark:text-amber-400' },
+    { id: 'a-4', text: 'Nueva solicitud de mentoría de María García', time: 'Hace 2 días', icon: 'userPlus', iconBg: 'bg-electric-cyan/20 text-[#0E7A9E] dark:text-electric-cyan' },
   ]);
 
   constructor() {

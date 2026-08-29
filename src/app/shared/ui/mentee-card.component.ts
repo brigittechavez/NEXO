@@ -32,7 +32,7 @@ import { CardComponent } from './card.component';
           </div>
           @if (lastSession()) {
             <p class="text-xs text-muted-text dark:text-dark-muted mt-2.5">
-              Ultima sesion: {{ lastSession() | date:'dd MMM yyyy' }}
+              Última sesión: {{ lastSession() | date: 'dd MMM yyyy' }}
             </p>
           }
         </div>

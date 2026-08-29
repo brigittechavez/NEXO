@@ -7,7 +7,7 @@ import {
   computed,
   DestroyRef,
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MentorService } from '../../core/services/mentor.service';
 import { MentorDetail, ALL_MENTORS } from '../../core/data/mentors.data';
 import { AvatarComponent } from '../../shared/ui/avatar.component';
@@ -19,7 +19,11 @@ import { MentorshipCardComponent } from '../../shared/ui/mentorship-card.compone
 import { AvailabilityCalendarComponent } from '../../shared/ui/availability-calendar.component';
 import { MentorCardComponent } from '../../shared/ui/mentor-card.component';
 import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
+import { IconComponent } from '../../shared/ui/icon.component';
 import { SeoService } from '../../shared/ui/seo.service';
+import { BookingDraftService } from '../../core/services/booking-draft.service';
+import { SelectedSlot } from '../../shared/ui/availability-calendar.component';
+import { formatSlotDate } from '../../core/utils/availability.util';
 
 @Component({
   selector: 'app-profile',
@@ -34,6 +38,7 @@ import { SeoService } from '../../shared/ui/seo.service';
     AvailabilityCalendarComponent,
     MentorCardComponent,
     EmptyStateComponent,
+    IconComponent,
   ],
   template: `
     @if (mentor()) {
@@ -89,7 +94,7 @@ import { SeoService } from '../../shared/ui/seo.service';
                     @for (star of heroStars(); track $index) {
                       <svg
                         class="w-5 h-5"
-                        [class]="star ? 'text-acid-lime' : 'text-surface dark:text-dark-surface-high'"
+                        [class]="star ? 'text-lime-ink dark:text-acid-lime' : 'text-surface dark:text-dark-surface-high'"
                         viewBox="0 0 24 24"
                         [attr.fill]="star ? 'currentColor' : 'none'"
                         stroke="currentColor"
@@ -113,7 +118,12 @@ import { SeoService } from '../../shared/ui/seo.service';
 
               <!-- CTAs -->
               <div class="flex flex-wrap gap-3 mb-6">
-                <nx-button variant="primary" size="lg" (clicked)="scrollToSection('disponibilidad')">
+                <nx-button
+                  variant="primary"
+                  size="lg"
+                  [disabled]="navigatingToBooking()"
+                  (clicked)="startBooking()"
+                >
                   Reservar mentoría
                 </nx-button>
                 <nx-button variant="secondary" size="lg" (clicked)="scrollToSection('disponibilidad')">
@@ -264,7 +274,7 @@ import { SeoService } from '../../shared/ui/seo.service';
                       @for (star of heroStars(); track $index) {
                         <svg
                           class="w-5 h-5"
-                          [class]="star ? 'text-acid-lime' : 'text-surface dark:text-dark-surface-high'"
+                          [class]="star ? 'text-lime-ink dark:text-acid-lime' : 'text-surface dark:text-dark-surface-high'"
                           viewBox="0 0 24 24"
                           [attr.fill]="star ? 'currentColor' : 'none'"
                           stroke="currentColor"
@@ -282,7 +292,7 @@ import { SeoService } from '../../shared/ui/seo.service';
                     @for (level of [5, 4, 3, 2, 1]; track level) {
                       <div class="flex items-center gap-3">
                         <span class="text-sm text-muted-text dark:text-dark-muted w-3 text-right">{{ level }}</span>
-                        <svg class="w-4 h-4 text-acid-lime flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                        <svg class="w-4 h-4 text-lime-ink dark:text-acid-lime flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" stroke="none">
                           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                         </svg>
                         <div class="flex-1 h-2 bg-surface dark:bg-dark-surface-high rounded-full overflow-hidden">
@@ -316,7 +326,7 @@ import { SeoService } from '../../shared/ui/seo.service';
                         <span class="font-semibold text-ink dark:text-dark-text text-sm">{{ featuredTestimonial()!.menteeName }}</span>
                         <div class="flex items-center gap-0.5">
                           @for (star of getStars(featuredTestimonial()!.rating); track $index) {
-                            <svg class="w-3 h-3 text-acid-lime" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                            <svg class="w-3 h-3 text-lime-ink dark:text-acid-lime" viewBox="0 0 24 24" fill="currentColor" stroke="none">
                               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                             </svg>
                           }
@@ -345,6 +355,7 @@ import { SeoService } from '../../shared/ui/seo.service';
             <section id="disponibilidad" class="scroll-mt-20">
               <nx-availability-calendar
                 [availability]="mentor()!.availability"
+                [selected]="selectedSlot()?.date ?? null"
                 (slotSelected)="onSlotSelected($event)"
               />
             </section>
@@ -380,14 +391,34 @@ import { SeoService } from '../../shared/ui/seo.service';
                   </div>
                 </div>
 
+                <!-- The chosen slot, so the summary states what is about to
+                     be booked instead of only its price. -->
+                @if (selectedSlot(); as slot) {
+                  <div
+                    class="mb-4 flex items-center gap-2.5 rounded-input bg-nexo-violet/8 px-3 py-2.5 text-sm dark:bg-nexo-violet/15"
+                  >
+                    <nx-icon name="calendar" [size]="16" class="text-nexo-violet dark:text-[#a094ff]" />
+                    <span class="font-medium text-ink dark:text-dark-text">
+                      {{ selectedSlotLabel() }}
+                    </span>
+                  </div>
+                }
+
                 <nx-button
                   variant="primary"
                   size="lg"
                   class="w-full mb-3"
-                  (clicked)="scrollToSection('disponibilidad')"
+                  [disabled]="navigatingToBooking()"
+                  (clicked)="startBooking()"
                 >
                   Reservar ahora
                 </nx-button>
+
+                @if (!selectedSlot()) {
+                  <p class="mb-3 -mt-1 text-center text-xs text-muted-text dark:text-dark-muted">
+                    Primero elige un horario disponible
+                  </p>
+                }
 
                 <div class="flex items-center gap-2 justify-center text-sm text-muted-text dark:text-dark-muted">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -424,14 +455,27 @@ import { SeoService } from '../../shared/ui/seo.service';
       <div class="fixed bottom-0 inset-x-0 z-50 lg:hidden bg-white dark:bg-dark-surface border-t border-surface/60 dark:border-dark-surface-high/60 px-4 py-3 safe-area-bottom">
         <div class="flex items-center gap-3">
           <div class="flex-1 min-w-0">
-            @if (selectedMentorship()) {
-              <p class="text-xs text-muted-text dark:text-dark-muted truncate">{{ selectedMentorshipTitle() }}</p>
+            @if (selectedSlot()) {
+              <p class="truncate text-xs text-nexo-violet dark:text-[#a094ff]">
+                {{ selectedSlotLabel() }}
+              </p>
+            } @else if (selectedMentorship()) {
+              <p class="truncate text-xs text-muted-text dark:text-dark-muted">
+                {{ selectedMentorshipTitle() }}
+              </p>
+            } @else {
+              <p class="truncate text-xs text-muted-text dark:text-dark-muted">Elige un horario</p>
             }
             <p class="font-bold text-ink dark:text-dark-text">
               S/{{ selectedMentorshipPrice() || mentor()!.price }}
             </p>
           </div>
-          <nx-button variant="primary" size="md" (clicked)="scrollToSection('disponibilidad')">
+          <nx-button
+            variant="primary"
+            size="md"
+            [disabled]="navigatingToBooking()"
+            (clicked)="startBooking()"
+          >
             Reservar
           </nx-button>
         </div>
@@ -442,7 +486,7 @@ import { SeoService } from '../../shared/ui/seo.service';
       <section class="pt-28 pb-16 md:pt-36 md:pb-24">
         <div class="container-editorial max-w-xl">
           <nx-empty-state
-            [icon]="notFoundIcon"
+            icon="search"
             title="No encontramos a este mentor"
             message="El perfil no existe o ya no está disponible en la plataforma. Puedes seguir explorando el resto de mentores."
             actionLabel="Explorar mentores"
@@ -479,9 +523,17 @@ export class ProfileComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly seo = inject(SeoService);
+  private readonly router = inject(Router);
+  private readonly bookingDraft = inject(BookingDraftService);
 
   readonly mentor = signal<MentorDetail | undefined>(undefined);
   protected readonly selectedMentorship = signal<string | null>(null);
+
+  /** The slot in play. Mirrors the draft so the template can react to it. */
+  protected readonly selectedSlot = signal<{ day: string; time: string; date: Date } | null>(null);
+
+  /** Guards the CTA against a second click while the router is working. */
+  protected readonly navigatingToBooking = signal(false);
   protected readonly isNavSticky = signal(false);
   protected readonly activeSection = signal('sobre-mi');
 
@@ -574,6 +626,16 @@ export class ProfileComponent implements OnInit {
 
   selectMentorship(id: string): void {
     this.selectedMentorship.set(id);
+
+    const mentor = this.mentor();
+    if (!mentor) return;
+    const ms = mentor.mentorshipDetails.find(x => x.id === id);
+    this.bookingDraft.selectMentorship({
+      mentorId: mentor.id,
+      mentorshipId: id,
+      price: ms?.price ?? mentor.price,
+      duration: ms?.duration ?? null,
+    });
   }
 
   scrollToSection(id: string): void {
@@ -584,8 +646,56 @@ export class ProfileComponent implements OnInit {
     }
   }
 
-  onSlotSelected(_slot: { day: string; time: string }): void {
-    // Emit or navigate to booking
+  /**
+   * The picker emits a weekday plus a real date. Both go to the draft service,
+   * which is what carries the choice into the booking wizard — this used to be
+   * an empty stub, so every selection was thrown away the moment it was made.
+   */
+  onSlotSelected(slot: SelectedSlot): void {
+    const mentor = this.mentor();
+    if (!mentor) return;
+
+    this.selectedSlot.set(slot);
+    this.bookingDraft.selectSlot({
+      mentorId: mentor.id,
+      date: slot.date,
+      time: slot.time,
+      mentorshipId: this.selectedMentorship(),
+      price: this.selectedMentorshipPrice() ?? mentor.price,
+      duration: this.selectedMentorshipDuration(),
+    });
+  }
+
+  /**
+   * The CTA used to scroll to the availability section and stop there, which is
+   * why a chosen slot never went anywhere. With a slot it now enters the
+   * existing wizard at /mentor/:id/reservar; without one it takes the visitor
+   * to the picker rather than starting an incomplete booking.
+   */
+  startBooking(): void {
+    const mentor = this.mentor();
+    if (!mentor || this.navigatingToBooking()) return;
+
+    if (!this.selectedSlot()) {
+      this.scrollToSection('disponibilidad');
+      return;
+    }
+
+    this.navigatingToBooking.set(true);
+    void this.router
+      .navigate(['/mentor', mentor.id, 'reservar'])
+      .finally(() => this.navigatingToBooking.set(false));
+  }
+
+  protected readonly selectedSlotLabel = computed(() => {
+    const slot = this.selectedSlot();
+    return slot ? `${formatSlotDate(slot.date)} · ${slot.time}` : '';
+  });
+
+  private selectedMentorshipDuration(): string | null {
+    const id = this.selectedMentorship();
+    if (!id) return null;
+    return this.mentor()?.mentorshipDetails.find(x => x.id === id)?.duration ?? null;
   }
 
   @HostListener('window:scroll')

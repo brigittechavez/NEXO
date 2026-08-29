@@ -44,16 +44,19 @@ describe('Route protection (critical flow)', () => {
       expect(await attempt('/mentor/m1')).toBe('/mentor/m1');
     });
 
-    it('is sent to login when trying to book', async () => {
-      expect(await attempt('/mentor/m1/reservar')).toBe('/login');
+    it('is sent to login when trying to book, keeping the destination', async () => {
+      // The returnUrl is what lets an interrupted booking resume where it was.
+      expect(await attempt('/mentor/m1/reservar')).toBe(
+        '/login?returnUrl=%2Fmentor%2Fm1%2Freservar'
+      );
     });
 
     it('is sent to login when trying to open the dashboard', async () => {
-      expect(await attempt('/dashboard')).toBe('/login');
+      expect(await attempt('/dashboard')).toBe('/login?returnUrl=%2Fdashboard');
     });
 
     it('is sent to login when trying to open saved mentors', async () => {
-      expect(await attempt('/guardados')).toBe('/login');
+      expect(await attempt('/guardados')).toBe('/login?returnUrl=%2Fguardados');
     });
   });
 
@@ -107,7 +110,7 @@ describe('Route protection (critical flow)', () => {
       // Logout sends the user to the public homepage, as the sidebar does;
       // navigating to the URL the router already sits on would be a no-op.
       await attempt('/');
-      expect(await attempt('/dashboard')).toBe('/login');
+      expect(await attempt('/dashboard')).toBe('/login?returnUrl=%2Fdashboard');
     });
   });
 

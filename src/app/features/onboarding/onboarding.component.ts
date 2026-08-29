@@ -6,11 +6,20 @@ import { AuthService } from '../../core/services/auth.service';
 import { LogoComponent } from '../../shared/ui/logo.component';
 import { ButtonComponent } from '../../shared/ui/button.component';
 import { ProgressStepsComponent } from '../../shared/ui/progress-steps.component';
+import { IconComponent } from '../../shared/ui/icon.component';
 
 @Component({
   selector: 'app-onboarding',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, LogoComponent, ButtonComponent, ProgressStepsComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule,
+    LogoComponent,
+    ButtonComponent,
+    ProgressStepsComponent,
+    IconComponent,
+  ],
   template: `
     <div class="min-h-screen bg-off-white dark:bg-dark-bg">
       <!-- Header -->
@@ -223,7 +232,7 @@ import { ProgressStepsComponent } from '../../shared/ui/progress-steps.component
                   <div class="flex items-start gap-4">
                     <div class="w-12 h-12 rounded-card-sm flex items-center justify-center flex-shrink-0 transition-colors"
                          [class]="helpType() === type.id ? 'bg-nexo-violet text-white' : 'bg-surface dark:bg-dark-surface-high text-muted-text'">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" [innerHTML]="type.iconPath"></svg>
+                      <nx-icon [name]="type.iconPath" [size]="24" [strokeWidth]="2" />
                     </div>
                     <div class="flex-1">
                       <div class="flex items-center justify-between">
@@ -332,21 +341,21 @@ export class OnboardingComponent implements OnInit {
       name: 'Sesiones puntuales',
       description: 'Resuelve dudas especificas en sesiones cortas',
       frequency: '1-2 por mes',
-      iconPath: '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>',
+      iconPath: 'dollar',
     },
     {
       id: 'deep',
       name: 'Mentoria profunda',
       description: 'Acompanamiento personalizado para metas concretas',
       frequency: 'Semanal',
-      iconPath: '<path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/>',
+      iconPath: 'bookOpen',
     },
     {
       id: 'ongoing',
       name: 'Acompanamiento continuo',
       description: 'Relacion a largo plazo con tu mentor de referencia',
       frequency: 'Mensual',
-      iconPath: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+      iconPath: 'clock',
     },
   ];
 

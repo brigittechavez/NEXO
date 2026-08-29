@@ -63,7 +63,7 @@ export class SessionCardComponent {
 
   get statusLabel(): string {
     const map: Record<string, string> = {
-      upcoming: 'Proxima',
+      upcoming: 'Próxima',
       completed: 'Completada',
       cancelled: 'Cancelada',
     };

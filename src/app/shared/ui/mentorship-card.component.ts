@@ -57,7 +57,7 @@ import { ButtonComponent } from './button.component';
           <ul class="space-y-1.5">
             @for (item of mentorship().includes; track item) {
               <li class="flex items-start gap-2 text-sm text-muted-text dark:text-dark-muted">
-                <svg class="w-4 h-4 text-acid-lime flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                <svg class="w-4 h-4 text-lime-ink dark:text-acid-lime flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="currentColor" stroke="none">
                   <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
                 </svg>
                 {{ item }}
@@ -75,7 +75,7 @@ import { ButtonComponent } from './button.component';
         <div class="flex items-center justify-between pt-4 border-t border-surface/50 dark:border-dark-surface-high/50">
           <div>
             @if (mentorship().isFree) {
-              <span class="text-2xl font-bold text-acid-lime">Gratis</span>
+              <span class="text-2xl font-bold text-lime-ink dark:text-acid-lime">Gratis</span>
             } @else {
               <span class="text-2xl font-bold text-ink dark:text-dark-text">S/{{ mentorship().price }}</span>
               <span class="text-sm text-muted-text dark:text-dark-muted ml-1">por sesión</span>

@@ -91,7 +91,7 @@ import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 
               <div class="flex items-center justify-between pt-3 border-t border-surface dark:border-dark-surface-high">
                 <div class="flex items-center gap-1">
-                  <svg class="text-acid-lime" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                  <svg class="text-lime-ink dark:text-acid-lime" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none">
                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                   </svg>
                   <span class="text-sm font-semibold text-ink dark:text-dark-text">{{ mentor.rating }}</span>
@@ -109,30 +109,31 @@ import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 
       <!-- Empty State -->
       @if (savedMentors().length === 0) {
-        <nx-card [hover]="false">
+        <div class="panel">
           <nx-empty-state
-            size="inline"
-            [icon]="bookmarkIcon"
-            title="No tienes mentores guardados"
-            message="Explora mentores y guarda los que más te interesen para volver a ellos cuando quieras."
+            size="page"
+            icon="bookmark"
+            title="Tu lista está esperando"
+            message="Guarda a los mentores que te interesen y los tendrás aquí, listos para cuando quieras reservar."
             actionLabel="Explorar mentores"
             actionRoute="/explorar"
+            hint="Toca el marcador en cualquier perfil para guardarlo."
           />
-        </nx-card>
+        </div>
       }
 
       <!-- Empty filtered -->
       @if (savedMentors().length > 0 && filteredMentors().length === 0) {
-        <nx-card [hover]="false">
+        <div class="panel">
           <nx-empty-state
             size="inline"
-            [icon]="bookmarkIcon"
+            icon="compass"
             title="Nada en esta categoría"
             message="Ninguno de tus mentores guardados pertenece a esta categoría."
             actionLabel="Ver todos"
             (action)="activeCategory.set('all')"
           />
-        </nx-card>
+        </div>
       }
     </div>
   `,
